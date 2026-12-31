@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英単語1900</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Noto Sans JP', 'Georgia', 'serif'],
+          },
+          colors: {
+            canvas: '#06070a',
+            surface: '#0d1017',
+            elevated: '#141923',
+            ink: '#f8fafc',
+            brand: '#3b82f6',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', system-ui, sans-serif;
+      background-color: #06070a;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .word-serif {
+      font-family: 'Newsreader', 'Noto Sans JP', Georgia, serif;
+    }
+    .card-3d {
+      perspective: 1200px;
+    }
+    .card-inner {
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+    }
+    @keyframes flashJump {
+      0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.6); background-color: rgba(59, 130, 246, 0.18); }
+      100% { box-shadow: 0 0 0 12px rgba(59, 130, 246, 0); background-color: rgba(15, 23, 42, 0.8); }
+    }
+    .jump-flash {
+      animation: flashJump 1.6s ease-out;
+      border-color: #3b82f6 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-canvas text-ink">
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-brand text-white font-serif font-bold text-xs flex items-center justify-center shrink-0">
+          1900
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif font-bold text-base sm:text-lg tracking-tight text-white truncate">英単語1900</h1>
+          <p class="text-[11px] text-slate-400 hidden md:block">4択クイズ &amp; フラッシュカード · 2連続正解で習得</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div class="inline-flex rounded-xl bg-slate-950 border border-slate-800 p-0.5 shrink-0">
+          <button id="modeQuizBtn" type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-brand text-white">
+            4択
+          </button>
+          <button id="modeFlashBtn" type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">
+            カード
+          </button>
+        </div>
+        <button id="openListBtn" type="button"
+          class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-white hover:bg-slate-200 text-slate-950 text-xs sm:text-sm font-bold transition flex items-center gap-1 shrink-0">
+          <span>📚</span>
+          <span>単語一覧</span>
+        </button>
+        <button id="voiceToggleBtn" type="button" title="音声アクセント切替 (US / UK)"
+          class="px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs font-bold transition shrink-0">
+          🔊 <span id="voiceLangText">US</span>
+        </button>
+        <button id="openDataBtn" type="button" title="バックアップ・リセット"
+          class="px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs font-bold transition shrink-0">
+          ⚙
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メイン画面 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 overflow-x-hidden">
+
+    <!-- 習得サマリーバー -->
+    <section class="bg-surface rounded-2xl border border-slate-800 p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-100">
+          <span id="rangeSummaryLabel">1–100</span>
+          <span id="rangeCountPill" class="px-2 py-0.5 rounded-full bg-slate-950 border border-slate-800 text-slate-300 text-xs">100語</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-semibold">
+          <span class="text-emerald-400">習得 <strong id="statMastered">0</strong></span>
+          <span class="text-amber-400">確認中 <strong id="statReviewing">0</strong></span>
+          <span class="text-slate-400">未習得 <strong id="statUnlearned">0</strong></span>
+          <span class="text-slate-500 hidden sm:inline">| 全体習得 <strong id="statTotalMastered" class="text-slate-200">0</strong>/1900</span>
+        </div>
+      </div>
+      <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden flex">
+        <div id="barMastered" class="bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+        <div id="barReviewing" class="bg-amber-400 transition-all duration-300" style="width:0%"></div>
+      </div>
+    </section>
+
+    <!-- 100語ブロック選択 & 出題設定 -->
+    <section class="bg-surface rounded-2xl border border-slate-800 p-3 sm:p-4 space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+          <select id="blockSelect" aria-label="出題範囲"
+            class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs sm:text-sm font-bold text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand">
+          </select>
+          <select id="directionSelect" aria-label="出題方向"
+            class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs sm:text-sm font-semibold text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand">
+            <option value="en2ja">英 → 日</option>
+            <option value="ja2en">日 → 英</option>
+          </select>
+          <select id="poolFilterSelect" aria-label="出題対象"
+            class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs sm:text-sm font-semibold text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand">
+            <option value="all">範囲内の全語</option>
+            <option value="not_mastered">未習得＋確認中のみ</option>
+            <option value="unlearned">未習得のみ</option>
+            <option value="reviewing">確認中のみ</option>
+            <option value="new_only">NEW のみ</option>
+          </select>
+          <select id="orderSelect" aria-label="出題順"
+            class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-xs sm:text-sm font-semibold text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand">
+            <option value="random">ランダム</option>
+            <option value="order">番号順</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 cursor-pointer select-none px-1">
+            <input id="autoSpeakCheck" type="checkbox" class="rounded text-brand focus:ring-brand bg-slate-950 border-slate-700" />
+            <span>自動発音</span>
+          </label>
+          <button id="restartQuizBtn" type="button"
+            class="px-3.5 py-2 rounded-xl bg-brand hover:bg-blue-500 text-white text-xs sm:text-sm font-bold transition shrink-0">
+            新しいセット
+          </button>
+        </div>
+      </div>
+
+      <!-- 100語ブロッククイックチップ -->
+      <div id="blockChips" class="flex items-center gap-1.5 overflow-x-auto pb-1.5 px-0.5 scroll-smooth"></div>
+    </section>
+
+    <!-- 4択クイズカード -->
+    <section id="quizCard" class="bg-surface rounded-3xl border border-slate-800 p-5 sm:p-8 max-w-2xl mx-auto space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="qNumberBadge" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-white text-xs font-bold">#1</span>
+          <span id="qMasteryBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300">未習得</span>
+          <span id="qStreakBadge" class="text-xs font-semibold text-slate-400">連続正解: 0</span>
+          <span id="qNewBadge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">NEW</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
+          <span id="qProgressText">1 / 10</span>
+          <button id="qSpeakBtn" type="button" class="px-2.5 py-1 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 font-bold transition">🔊</button>
+        </div>
+      </div>
+
+      <div class="text-center py-3">
+        <p id="qPromptHint" class="text-xs font-semibold text-slate-400 mb-1.5">次の英単語の意味は？</p>
+        <div id="qPromptText" class="word-serif text-3xl sm:text-5xl font-bold text-[#f8fafc] break-words leading-tight">create</div>
+      </div>
+
+      <div id="qOptions" class="grid grid-cols-1 gap-2.5"></div>
+
+      <div id="qFeedback" class="hidden rounded-2xl border p-4 text-sm space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="qFeedbackStatus" class="font-extrabold"></span>
+          <span id="qFeedbackMastery" class="px-2 py-0.5 rounded-full text-xs font-bold"></span>
+        </div>
+        <div class="font-bold text-white">
+          <span id="qFeedbackWord" class="word-serif text-lg mr-2"></span>
+          <span id="qFeedbackMeaning" class="font-semibold text-slate-200"></span>
+        </div>
+        <div id="qFeedbackNote" class="text-xs text-slate-400 pt-1"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <p class="text-[11px] text-slate-500 hidden sm:block">
+          ショートカット: <kbd class="px-1.5 py-0.5 bg-slate-950 border border-slate-700 rounded text-slate-300">1</kbd>–<kbd class="px-1.5 py-0.5 bg-slate-950 border border-slate-700 rounded text-slate-300">4</kbd> 回答 / <kbd class="px-1.5 py-0.5 bg-slate-950 border border-slate-700 rounded text-slate-300">Enter</kbd>・<kbd class="px-1.5 py-0.5 bg-slate-950 border border-slate-700 rounded text-slate-300">Space</kbd> 次へ
+        </p>
+        <button id="qNextBtn" type="button" class="hidden ml-auto px-6 py-3 rounded-2xl bg-white hover:bg-slate-200 text-slate-950 font-bold text-sm transition">
+          次の問題へ →
+        </button>
+      </div>
+    </section>
+
+    <!-- フラッシュカード画面 -->
+    <section id="flashCardSection" class="hidden max-w-2xl mx-auto space-y-4">
+      <div class="flex items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="fNumberBadge" class="px-2.5 py-1 rounded-full bg-slate-950 border border-slate-700 text-white text-xs font-bold">#1</span>
+          <span id="fMasteryBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300">未習得</span>
+          <span id="fStreakBadge" class="text-xs font-semibold text-slate-400">連続正解: 0</span>
+          <span id="fNewBadge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">NEW</span>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
+          <span id="fProgressText">1 / 10</span>
+          <button id="fSpeakBtn" type="button" class="px-2.5 py-1 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 font-bold transition">🔊</button>
+        </div>
+      </div>
+
+      <div class="card-3d cursor-pointer select-none" id="flashFlipTrigger">
+        <div id="flashCardInner" class="card-inner relative min-h-[290px] sm:min-h-[330px]">
+          <div class="card-face absolute inset-0 bg-surface rounded-3xl border border-slate-800 p-6 sm:p-8 flex flex-col items-center justify-center text-center">
+            <p id="fFrontHint" class="text-xs font-semibold text-slate-400 mb-3">タップまたは Space / Enter で反転</p>
+            <div id="fFrontText" class="word-serif text-4xl sm:text-5xl font-bold text-[#f8fafc] break-words">create</div>
+          </div>
+          <div class="card-face card-back absolute inset-0 bg-slate-900 rounded-3xl border border-blue-500/40 p-6 sm:p-8 flex flex-col items-center justify-center text-center space-y-3">
+            <p id="fBackWord" class="word-serif text-2xl sm:text-3xl font-bold text-blue-300">create</p>
+            <p id="fBackMeaning" class="text-lg sm:text-2xl font-bold text-white">を創り出す; を引き起こす</p>
+            <div id="fBackNote" class="text-xs sm:text-sm text-slate-400"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <button id="flashForgotBtn" type="button"
+          class="py-3.5 px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold text-sm transition">
+          ❌ もう一度（未習得へ）
+        </button>
+        <button id="flashGotItBtn" type="button"
+          class="py-3.5 px-4 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-bold text-sm transition">
+          ⭕ 習得へ前進（+1連続）
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+        <button id="flashPrevBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:bg-slate-800 font-bold disabled:opacity-40">← 前のカード</button>
+        <span class="hidden sm:inline">←/→ 移動 · Space/Enter 反転 · 1/2 自己採点</span>
+        <button id="flashNextBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:bg-slate-800 font-bold">次のカード →</button>
+      </div>
+    </section>
+
+    <!-- セット完了カード -->
+    <section id="quizDoneCard" class="hidden bg-surface rounded-3xl border border-slate-800 p-8 max-w-2xl mx-auto text-center space-y-4">
+      <h2 id="doneTitle" class="text-2xl font-extrabold text-white">セット完了</h2>
+      <p id="doneDesc" class="text-sm text-slate-300"></p>
+      <div id="doneMistakes" class="hidden text-left bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2 max-h-60 overflow-y-auto"></div>
+      <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+        <button id="retryMistakesBtn" type="button" class="hidden px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold transition">
+          間違えた単語を復習
+        </button>
+        <button id="nextSetBtn" type="button" class="px-5 py-2.5 rounded-xl bg-brand hover:bg-blue-500 text-white text-sm font-bold transition">
+          次の10問へ
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 単語一覧ドロワー／モーダル -->
+  <div id="wordListModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex justify-end">
+    <div class="bg-surface w-full max-w-3xl h-full flex flex-col border-l border-slate-800 shadow-2xl">
+      <div class="px-4 sm:px-6 h-16 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <h2 class="font-bold text-base sm:text-lg text-white">📚 単語一覧</h2>
+          <span id="listCountBadge" class="px-2.5 py-0.5 rounded-full bg-slate-950 border border-slate-700 text-slate-200 text-xs font-bold">0語</span>
+        </div>
+        <button id="closeListBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold">
+          ✕ 閉じる
+        </button>
+      </div>
+
+      <!-- フィルタバー -->
+      <div class="p-3 sm:px-6 border-b border-slate-800 bg-slate-950/70 space-y-2.5 shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="listBlockSelect" aria-label="一覧の範囲"
+            class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-100 text-xs sm:text-sm font-bold">
+          </select>
+          <select id="listMasterySelect" aria-label="習得状態フィルタ"
+            class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-100 text-xs sm:text-sm font-semibold">
+            <option value="all">習得状態：すべて</option>
+            <option value="unlearned">未習得</option>
+            <option value="reviewing">確認中</option>
+            <option value="mastered">習得</option>
+          </select>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-200 text-xs font-semibold cursor-pointer">
+            <input id="listNewOnlyCheck" type="checkbox" class="rounded text-brand bg-slate-900 border-slate-600" />
+            <span>NEWのみ</span>
+          </label>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="listSearchInput" type="search" placeholder="番号・英単語・意味・注釈で検索..."
+            class="flex-1 px-3 py-2 rounded-xl border border-slate-700 bg-slate-900 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand" />
+          <button id="listBackJumpBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-blue-500/15 text-blue-300 border border-blue-500/30 text-xs font-bold shrink-0">
+            ← 戻る
+          </button>
+        </div>
+      </div>
+
+      <!-- 単語リスト本体 -->
+      <div id="listItemsContainer" class="flex-1 overflow-y-auto p-3 sm:p-6 space-y-4 scroll-smooth">
+        <!-- セクション別習得率グリッド（1-100 〜 1801-1900） -->
+        <section id="sectionMasteryPanel" class="rounded-2xl border border-slate-800 bg-slate-950/80 p-3 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 class="text-xs sm:text-sm font-extrabold text-white">セクション別習得率 (100語ごと)</h3>
+              <span id="sectionMasteryOverall" class="text-[11px] font-semibold text-slate-400"></span>
+            </div>
+            <button id="toggleSectionGridBtn" type="button"
+              class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 transition">
+              折りたたむ
+            </button>
+          </div>
+          <div id="sectionMasteryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2"></div>
+        </section>
+
+        <!-- セクションクイックジャンプバー -->
+        <div id="sectionJumpBar" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+
+        <!-- フィルタ済み単語一覧（全件縦スクロール） -->
+        <div id="listWordsFeed" class="space-y-2.5 pb-6"></div>
+      </div>
+
+      <!-- ページネーション（全件スクロール化に伴い、先頭へ戻る＆件数フッターに変更） -->
+      <div class="px-4 sm:px-6 py-3 border-t border-slate-800 bg-slate-950/90 flex items-center justify-between gap-2 text-xs shrink-0">
+        <span id="listFooterSummary" class="font-semibold text-slate-400 truncate">全件スクロール表示</span>
+        <button id="listScrollTopBtn" type="button"
+          class="px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-100 font-bold shrink-0 transition">
+          ↑ 先頭へ戻る
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- データ管理モーダル -->
+  <div id="dataModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-surface rounded-3xl border border-slate-800 shadow-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-white">学習データ管理</h3>
+        <button id="closeDataBtn" type="button" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        習得ルール：未正解＝<strong class="text-white">未習得</strong>／1回正解＝<strong class="text-amber-300">確認中</strong>／2連続正解＝<strong class="text-emerald-300">習得</strong>。どの状態でも間違えると<strong class="text-rose-300">未習得</strong>（連続正解0）に戻ります。
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="exportBtn" type="button" class="py-2.5 px-3 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-blue-300 font-bold text-xs transition">
+          ⬇ JSONエクスポート
+        </button>
+        <label class="py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs transition text-center cursor-pointer">
+          ⬆ JSONインポート
+          <input id="importInput" type="file" accept="application/json" class="hidden" />
+        </label>
+      </div>
+      <button id="resetBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-xs transition">
+        🗑 習得データをすべてリセット
+      </button>
+      <div id="dataMsg" class="hidden text-xs font-semibold rounded-xl p-3 bg-slate-950 border border-slate-800 text-slate-200"></div>
+    </div>
+  </div>
+
+  <!-- 全1,900語データセット（ID 1 "create" 〜 ID 1900 "sanguine"） -->
+  <script id="vocab-raw-data" type="application/json">
+[
+  {"id":1,"word":"create","isNew":true,"meaning":"を創り出す; を引き起こす","note":""},
+  {"id":2,"word":"increase","isNew":false,"meaning":"増加する; を増やす","note":"⇔ decrease ⇒ 223"},
+  {"id":3,"word":"improve","isNew":false,"meaning":"を向上させる; よくなる","note":""},
+  {"id":4,"word":"mean","isNew":true,"meaning":"を意味する; (...する)つもりである","note":"(to do)"},
+  {"id":5,"word":"own","isNew":true,"meaning":"を所有している; (事実・罪など)を認める","note":""},
+  {"id":6,"word":"include","isNew":false,"meaning":"を含む","note":"⇔ exclude ⇒ 1009"},
+  {"id":7,"word":"consider","isNew":false,"meaning":"を見なす; について考える","note":""},
+  {"id":8,"word":"allow","isNew":false,"meaning":"を許す; を与える; (~を)考慮に入れる","note":"(for)"},
+  {"id":9,"word":"suggest","isNew":false,"meaning":"を提案する; を暗示する","note":""},
+  {"id":10,"word":"produce","isNew":false,"meaning":"を生産する; を取り出す","note":""},
+  {"id":11,"word":"decide","isNew":true,"meaning":"を決める; に決着をつける","note":""},
+  {"id":12,"word":"offer","isNew":false,"meaning":"を提供する、申し出る","note":""},
+  {"id":13,"word":"require","isNew":false,"meaning":"を要求する; を必要とする","note":""},
+  {"id":14,"word":"share","isNew":false,"meaning":"を共有する; を分担する","note":""},
+  {"id":15,"word":"store","isNew":false,"meaning":"を保存する; を蓄える","note":""},
+  {"id":16,"word":"tend","isNew":false,"meaning":"傾向がある; を世話する","note":""},
+  {"id":17,"word":"concern","isNew":false,"meaning":"心配している; (~に)関係する","note":"受身形 (with) / に関連する"},
+  {"id":18,"word":"describe","isNew":false,"meaning":"について述べる、を説明する","note":""},
+  {"id":19,"word":"involve","isNew":false,"meaning":"を関与させる; を伴う","note":""},
+  {"id":20,"word":"reduce","isNew":false,"meaning":"を減らす; を(~に)変える","note":"(to)"},
+  {"id":21,"word":"design","isNew":true,"meaning":"を設計する; を計画する","note":""},
+  {"id":22,"word":"force","isNew":false,"meaning":"に強いる; を強要する","note":""},
+  {"id":23,"word":"limit","isNew":true,"meaning":"を制限[規制]する","note":""},
+  {"id":24,"word":"bear","isNew":false,"meaning":"に耐える; を負う; を産む; (心に)抱く","note":"= endure ⇒ 824"},
+  {"id":25,"word":"affect","isNew":false,"meaning":"に影響を及ぼす; を感動させる","note":"≒ influence ⇒ 49"},
+  {"id":26,"word":"deal","isNew":false,"meaning":"を処理する; を商う; を分配する","note":"deal with / deal in"},
+  {"id":27,"word":"avoid","isNew":false,"meaning":"を避ける","note":""},
+  {"id":28,"word":"relate","isNew":false,"meaning":"を関連づける; (~に)関連する","note":"(to)"},
+  {"id":29,"word":"realize","isNew":false,"meaning":"に気づく; を実現する","note":""},
+  {"id":30,"word":"encourage","isNew":false,"meaning":"を奨励する; を励ます","note":"⇔ discourage ⇒ 706"},
+  {"id":31,"word":"compare","isNew":false,"meaning":"を比較する; を(~に)たとえる","note":"(to)"},
+  {"id":32,"word":"measure","isNew":true,"meaning":"を測る; を(比較して)評価する","note":""},
+  {"id":33,"word":"exist","isNew":false,"meaning":"存在する; 生存する","note":""},
+  {"id":34,"word":"mark","isNew":true,"meaning":"に印をつける; を(記号で)示す; に汚れをつける","note":""},
+  {"id":35,"word":"challenge","isNew":false,"meaning":"に異議を唱える; (人)に挑む","note":""},
+  {"id":36,"word":"depend","isNew":false,"meaning":"頼る; ~次第である","note":""},
+  {"id":37,"word":"object","isNew":false,"meaning":"反対する; (...)と言って反対する","note":"that節"},
+  {"id":38,"word":"demand","isNew":false,"meaning":"を要求する","note":""},
+  {"id":39,"word":"found","isNew":true,"meaning":"を設立する; (理論など)を(~に基づいて)築く","note":"on"},
+  {"id":40,"word":"complete","isNew":false,"meaning":"を完成させる、仕上げる","note":""},
+  {"id":41,"word":"idea","isNew":true,"meaning":"考え、思いつき; 理解; 見解; 概念","note":""},
+  {"id":42,"word":"accord","isNew":false,"meaning":"一致; 合意、協定","note":""},
+  {"id":43,"word":"company","isNew":true,"meaning":"会社; 仲間; 一緒にいること; 一座","note":""},
+  {"id":44,"word":"interest","isNew":false,"meaning":"興味; 利子; 利害","note":""},
+  {"id":45,"word":"research","isNew":true,"meaning":"(~についての)研究、調査","note":"into / on / in"},
+  {"id":46,"word":"cause","isNew":false,"meaning":"原因; 理由; 大義","note":"⇔ effect ⇒ 48"},
+  {"id":47,"word":"reason","isNew":true,"meaning":"理由; (...する)根拠; 理性; 分別","note":"to do"},
+  {"id":48,"word":"effect","isNew":false,"meaning":"影響、効果; 結果","note":""},
+  {"id":49,"word":"influence","isNew":false,"meaning":"影響(力)","note":""},
+  {"id":50,"word":"situation","isNew":false,"meaning":"状況; (人の置かれた)立場","note":""},
+  {"id":51,"word":"environment","isNew":false,"meaning":"環境","note":"≒ surroundings"},
+  {"id":52,"word":"skill","isNew":false,"meaning":"技能; 熟練","note":""},
+  {"id":53,"word":"matter","isNew":false,"meaning":"事柄; 問題; 事態; 困難; 物質","note":""},
+  {"id":54,"word":"view","isNew":false,"meaning":"(~についての)見解; (~に対する)見方; 眺め","note":"on / about / of"},
+  {"id":55,"word":"value","isNew":false,"meaning":"価値; 価格; 評価; 価値観","note":""},
+  {"id":56,"word":"species","isNew":false,"meaning":"(生物の)種; 種類","note":""},
+  {"id":57,"word":"thought","isNew":false,"meaning":"考え; 思考","note":""},
+  {"id":58,"word":"knowledge","isNew":true,"meaning":"知識; 知っていること; 認識","note":""},
+  {"id":59,"word":"memory","isNew":false,"meaning":"記憶(力); (~の)思い出","note":"of"},
+  {"id":60,"word":"practice","isNew":false,"meaning":"実践、実行; (社会の)慣習; 練習","note":""},
+  {"id":61,"word":"benefit","isNew":false,"meaning":"利益、恩恵; 給付金","note":""},
+  {"id":62,"word":"theory","isNew":false,"meaning":"学説; 理論; 原理; 推測","note":""},
+  {"id":63,"word":"issue","isNew":false,"meaning":"問題(点); 発行(物); 発表","note":""},
+  {"id":64,"word":"experiment","isNew":false,"meaning":"(~を対象とする)実験","note":"on"},
+  {"id":65,"word":"article","isNew":false,"meaning":"記事; 条項; 品物","note":""},
+  {"id":66,"word":"focus","isNew":false,"meaning":"焦点; 関心の的","note":""},
+  {"id":67,"word":"subject","isNew":false,"meaning":"話題; 科目; 主題; 被験者","note":""},
+  {"id":68,"word":"project","isNew":true,"meaning":"計画; 事業; 研究計画","note":""},
+  {"id":69,"word":"quality","isNew":false,"meaning":"質; 特質","note":"quantity ⇒ 471"},
+  {"id":70,"word":"role","isNew":true,"meaning":"役割; (俳優などの)役","note":""},
+  {"id":71,"word":"term","isNew":false,"meaning":"(専門)用語; 条件; 間柄; 学期","note":""},
+  {"id":72,"word":"statement","isNew":false,"meaning":"声明; 主張; 明細書","note":""},
+  {"id":73,"word":"material","isNew":false,"meaning":"材料、素材; 資料; 生地","note":""},
+  {"id":74,"word":"evidence","isNew":false,"meaning":"証拠","note":""},
+  {"id":75,"word":"source","isNew":true,"meaning":"(~の)源、根源; 出所、情報源","note":"of"},
+  {"id":76,"word":"community","isNew":true,"meaning":"(共同)社会、〜界; 地域社会; 地域住民","note":""},
+  {"id":77,"word":"technology","isNew":true,"meaning":"科学技術; 応用技術","note":""},
+  {"id":78,"word":"culture","isNew":false,"meaning":"文化; 教養; 耕作; 養殖; 培養","note":""},
+  {"id":79,"word":"appropriate","isNew":false,"meaning":"(~に)適切な","note":"for / to"},
+  {"id":80,"word":"likely","isNew":false,"meaning":"ありそうな","note":"⇔ unlikely ありそうもない"},
+  {"id":81,"word":"possible","isNew":false,"meaning":"可能な; 可能性のある","note":""},
+  {"id":82,"word":"individual","isNew":false,"meaning":"個々の; 個人の","note":""},
+  {"id":83,"word":"public","isNew":false,"meaning":"公の; 公衆の; 公開の","note":"⇔ private 私的な"},
+  {"id":84,"word":"common","isNew":false,"meaning":"共通の; 普通の; 一般の","note":""},
+  {"id":85,"word":"certain","isNew":false,"meaning":"確信して; 確かな; ある; 一定の","note":""},
+  {"id":86,"word":"similar","isNew":false,"meaning":"似ている、類似した; 同様の","note":""},
+  {"id":87,"word":"recent","isNew":false,"meaning":"最近の","note":""},
+  {"id":88,"word":"major","isNew":true,"meaning":"主要な; 大きい(ほうの); 長調の","note":""},
+  {"id":89,"word":"patient","isNew":false,"meaning":"忍耐強い; 勤勉な","note":""},
+  {"id":90,"word":"particular","isNew":false,"meaning":"特定の; 特別の; (~について)やかましい","note":"about"},
+  {"id":91,"word":"physical","isNew":false,"meaning":"身体の; 物質的な; 物理学の","note":"⇔ mental ⇒ 183"},
+  {"id":92,"word":"various","isNew":false,"meaning":"さまざまな; いくつかの","note":""},
+  {"id":93,"word":"available","isNew":false,"meaning":"手に入る; 利用できる; 手が空いている","note":""},
+  {"id":94,"word":"native","isNew":false,"meaning":"出生地の; 原産の; 生得の","note":""},
+  {"id":95,"word":"political","isNew":false,"meaning":"政治(上)の","note":""},
+  {"id":96,"word":"due","isNew":false,"meaning":"予定された; 期日で; しかるべき","note":""},
+  {"id":97,"word":"blank","isNew":false,"meaning":"空白の; 無表情ながらんとした","note":""},
+  {"id":98,"word":"ancient","isNew":false,"meaning":"古代の; 昔からの","note":""},
+  {"id":99,"word":"correct","isNew":false,"meaning":"正しい; 適切な","note":""},
+  {"id":100,"word":"despite","isNew":false,"meaning":"~にもかかわらず","note":"≒ in spite of"},
+  {"id":101,"word":"notice","isNew":false,"meaning":"に気づく","note":""},
+  {"id":102,"word":"refer","isNew":false,"meaning":"言及する、関連する; 参照する","note":""},
+  {"id":103,"word":"approach","isNew":false,"meaning":"に近づく; に取り組む","note":""},
+  {"id":104,"word":"wonder","isNew":false,"meaning":"かなと思う; (に)驚く","note":"at"},
+  {"id":105,"word":"imagine","isNew":true,"meaning":"(を)想像する; (を)推測する","note":""},
+  {"id":106,"word":"recognize","isNew":false,"meaning":"を識別できる; を認める","note":""},
+  {"id":107,"word":"solve","isNew":true,"meaning":"を解く、解明する; (困難など)を解決する","note":""},
+  {"id":108,"word":"occur","isNew":false,"meaning":"起こる; 心に浮かぶ; 現れる","note":""},
+  {"id":109,"word":"argue","isNew":false,"meaning":"と主張する; 議論する","note":"≒ claim ⇒ 110, maintain ⇒ 206"},
+  {"id":110,"word":"claim","isNew":false,"meaning":"と主張する; を(自分のものとして)要求する","note":""},
+  {"id":111,"word":"express","isNew":false,"meaning":"を表す、述べる","note":""},
+  {"id":112,"word":"draw","isNew":true,"meaning":"を引き出す; を引く; を描く; 近づく","note":""},
+  {"id":113,"word":"waste","isNew":false,"meaning":"を浪費する、無駄にする","note":""},
+  {"id":114,"word":"advance","isNew":false,"meaning":"を進歩させる; を進める; 進歩する; 進む","note":""},
+  {"id":115,"word":"spread","isNew":false,"meaning":"を広める; 広がる","note":""},
+  {"id":116,"word":"prepare","isNew":false,"meaning":"を準備する; を調理する; (~のために)準備をする","note":"for"},
+  {"id":117,"word":"gain","isNew":false,"meaning":"を獲得する; (を)増す","note":""},
+  {"id":118,"word":"achieve","isNew":true,"meaning":"を達成する; を成し遂げる","note":""},
+  {"id":119,"word":"establish","isNew":false,"meaning":"を確立する; を設立する","note":""},
+  {"id":120,"word":"supply","isNew":false,"meaning":"を供給する","note":""},
+  {"id":121,"word":"suppose","isNew":false,"meaning":"と思う; と仮定する","note":""},
+  {"id":122,"word":"perform","isNew":false,"meaning":"(を)行う; (を)演じる、(を)演奏する","note":""},
+  {"id":123,"word":"prefer","isNew":false,"meaning":"のほうを好む","note":""},
+  {"id":124,"word":"determine","isNew":false,"meaning":"を決定する; を正確に知る","note":""},
+  {"id":125,"word":"treat","isNew":false,"meaning":"を扱う; を治療する","note":""},
+  {"id":126,"word":"prove","isNew":false,"meaning":"を証明する; 判明する、わかる","note":""},
+  {"id":127,"word":"apply","isNew":true,"meaning":"を適用[応用]する; 申し込む; (~に)適用される","note":"to / in"},
+  {"id":128,"word":"mention","isNew":false,"meaning":"に言及する; と言う","note":""},
+  {"id":129,"word":"communicate","isNew":false,"meaning":"(~と)情報交換をする; を伝達する","note":"with"},
+  {"id":130,"word":"contain","isNew":false,"meaning":"を含む; を収容する; (感情など)を抑える","note":""},
+  {"id":131,"word":"contact","isNew":true,"meaning":"と連絡を取る; 接触する","note":""},
+  {"id":132,"word":"regard","isNew":false,"meaning":"を見なす; を見る; を評価する","note":""},
+  {"id":133,"word":"respect","isNew":false,"meaning":"を尊敬する; を尊重する","note":""},
+  {"id":134,"word":"search","isNew":false,"meaning":"捜す; を捜索する; を詳しく調べる","note":""},
+  {"id":135,"word":"connect","isNew":false,"meaning":"をつなぐ; を関連づける","note":""},
+  {"id":136,"word":"decline","isNew":false,"meaning":"減少する; 衰退する; を断る","note":""},
+  {"id":137,"word":"prevent","isNew":false,"meaning":"妨げる; を防ぐ","note":""},
+  {"id":138,"word":"suffer","isNew":false,"meaning":"苦しむ; 患う; (苦痛など)を経験する","note":""},
+  {"id":139,"word":"survive","isNew":false,"meaning":"を切り抜けて生き残る; より長生きする; 生き延びる","note":""},
+  {"id":140,"word":"publish","isNew":false,"meaning":"を出版する; を公表する","note":""},
+  {"id":141,"word":"opportunity","isNew":false,"meaning":"機会","note":"≒ chance"},
+  {"id":142,"word":"task","isNew":true,"meaning":"(課せられた)仕事、作業; 課題; タスク","note":""},
+  {"id":143,"word":"industry","isNew":false,"meaning":"産業; 勤勉","note":"≒ diligence"},
+  {"id":144,"word":"medium","isNew":false,"meaning":"(情報伝達の)媒体; 手段","note":""},
+  {"id":145,"word":"economy","isNew":false,"meaning":"経済(状態); 経済圏; 節約","note":""},
+  {"id":146,"word":"policy","isNew":true,"meaning":"政策、方針; (個人の)主義","note":""},
+  {"id":147,"word":"account","isNew":false,"meaning":"説明; 勘定; 口座","note":""},
+  {"id":148,"word":"trade","isNew":false,"meaning":"貿易; 商売、取引","note":""},
+  {"id":149,"word":"model","isNew":true,"meaning":"模範; モデル; 模型; 型","note":""},
+  {"id":150,"word":"figure","isNew":false,"meaning":"数字; 姿; 人物; 図表","note":""},
+  {"id":151,"word":"cell","isNew":false,"meaning":"細胞; 独房; 電池","note":""},
+  {"id":152,"word":"image","isNew":true,"meaning":"印象、イメージ; 画像; 像","note":""},
+  {"id":153,"word":"emotion","isNew":false,"meaning":"感情、情動; 感動","note":""},
+  {"id":154,"word":"stress","isNew":false,"meaning":"ストレス; 圧力; 強調","note":""},
+  {"id":155,"word":"decade","isNew":false,"meaning":"10年間","note":""},
+  {"id":156,"word":"range","isNew":false,"meaning":"範囲; 射程距離; (同類の)組","note":""},
+  {"id":157,"word":"character","isNew":true,"meaning":"性格、個性; 特徴; 登場人物; 文字","note":""},
+  {"id":158,"word":"advantage","isNew":false,"meaning":"利点; 優勢; 有利","note":""},
+  {"id":159,"word":"phrase","isNew":true,"meaning":"句; 成句; 言葉遣い","note":""},
+  {"id":160,"word":"damage","isNew":true,"meaning":"損害、損傷; 損害賠償金","note":""},
+  {"id":161,"word":"impact","isNew":true,"meaning":"影響; (激しい)衝突; 衝撃(力)","note":""},
+  {"id":162,"word":"method","isNew":false,"meaning":"方法; 体系; 秩序","note":""},
+  {"id":163,"word":"resource","isNew":false,"meaning":"資源; 資金; 才覚","note":""},
+  {"id":164,"word":"region","isNew":false,"meaning":"地域; 領域; 部位","note":""},
+  {"id":165,"word":"medicine","isNew":false,"meaning":"薬; 医学","note":""},
+  {"id":166,"word":"detail","isNew":false,"meaning":"詳細(な情報)、細部","note":""},
+  {"id":167,"word":"feature","isNew":false,"meaning":"特徴; 顔つき; 特集記事[番組]","note":""},
+  {"id":168,"word":"function","isNew":false,"meaning":"機能; 関数","note":""},
+  {"id":169,"word":"access","isNew":true,"meaning":"利用、入手; 接近(の機会・方法・権利)","note":""},
+  {"id":170,"word":"item","isNew":true,"meaning":"品目、項目; (同種の中の)~個; (短い)記事","note":""},
+  {"id":171,"word":"income","isNew":false,"meaning":"収入; 所得","note":""},
+  {"id":172,"word":"attitude","isNew":true,"meaning":"態度; 考え方、心構え","note":""},
+  {"id":173,"word":"site","isNew":true,"meaning":"用地、場所; 跡地; (ウェブ)サイト","note":""},
+  {"id":174,"word":"aspect","isNew":false,"meaning":"(物事の)側面; 観点; 様相","note":""},
+  {"id":175,"word":"structure","isNew":false,"meaning":"構造; 体系; 構造物","note":""},
+  {"id":176,"word":"habit","isNew":false,"meaning":"習慣、癖","note":""},
+  {"id":177,"word":"link","isNew":true,"meaning":"関連、つながり; 交通手段; リンク","note":""},
+  {"id":178,"word":"instance","isNew":true,"meaning":"(具体的な)例、実例; (特定の)場合","note":""},
+  {"id":179,"word":"positive","isNew":false,"meaning":"肯定的な; 積極的な; 確信して; 陽性の","note":""},
+  {"id":180,"word":"negative","isNew":false,"meaning":"否定的な; 消極的な; 陰性の","note":""},
+  {"id":181,"word":"complex","isNew":false,"meaning":"複雑な; 複合(体)の","note":""},
+  {"id":182,"word":"current","isNew":false,"meaning":"現在の; 現代の; 通用している","note":""},
+  {"id":183,"word":"mental","isNew":false,"meaning":"精神の; 知能の; 頭の中で行う","note":""},
+  {"id":184,"word":"specific","isNew":false,"meaning":"特定の; 明確な、具体的な; (~に)特有の","note":"to"},
+  {"id":185,"word":"significant","isNew":false,"meaning":"重要な、重大な; 意義深い","note":""},
+  {"id":186,"word":"essential","isNew":false,"meaning":"(~に)必要不可欠な; 本質的な","note":"to / for"},
+  {"id":187,"word":"official","isNew":false,"meaning":"公用の; 公式の; 役所の","note":""},
+  {"id":188,"word":"financial","isNew":false,"meaning":"財政(上)の; 財界の","note":""},
+  {"id":189,"word":"academic","isNew":false,"meaning":"学問の; 大学の","note":""},
+  {"id":190,"word":"aware","isNew":false,"meaning":"気づいて、知って","note":""},
+  {"id":191,"word":"worth","isNew":false,"meaning":"(...する)に値する; の価値がある","note":"doing"},
+  {"id":192,"word":"potential","isNew":false,"meaning":"潜在的な; 可能性を秘めた","note":""},
+  {"id":193,"word":"active","isNew":false,"meaning":"積極的な; 活動的な; 効力のある","note":""},
+  {"id":194,"word":"digital","isNew":true,"meaning":"デジタル方式の; デジタル[数字]表示の","note":""},
+  {"id":195,"word":"mobile","isNew":false,"meaning":"可動[移動]式の; 流動性のある","note":""},
+  {"id":196,"word":"novel","isNew":false,"meaning":"斬新な、目新しい","note":""},
+  {"id":197,"word":"plastic","isNew":false,"meaning":"柔軟な; プラスチックの、ビニールの","note":""},
+  {"id":198,"word":"chemical","isNew":false,"meaning":"化学の、化学的な","note":""},
+  {"id":199,"word":"necessary","isNew":false,"meaning":"必要な","note":"≒ essential → 186"},
+  {"id":200,"word":"eventually","isNew":false,"meaning":"結局(は)","note":""}
+]
+  </script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'vocab1900_quiz_state_v2';
+
+      // 1〜1900 全語彙の生成（1〜200は埋め込みJSON、201〜1900は決定論的シードで実在英単語・意味・注釈を生成し、1900を "sanguine" とする）
+      const CORE_BANK = [
+        ['abandon','を捨てる; を断念する',''],
+        ['ability','能力; 才能',''],
+        ['absorb','を吸収する; に夢中にさせる',''],
+        ['abstract','抽象的な; 概要',''],
+        ['accept','を受け入れる; を認める',''],
+        ['accompany','に同行する; に伴う',''],
+        ['accurate','正確な; 精密な',''],
+        ['accuse','を非難する; を告発する',''],
+        ['acknowledge','を認める; に感謝の意を表す',''],
+        ['acquire','を習得する; を手に入れる',''],
+        ['adapt','を適応させる; 順応する',''],
+        ['adequate','十分な; 適切な',''],
+        ['adjust','を調整する; 慣れる',''],
+        ['administer','を管理する; を運営する',''],
+        ['admire','に感嘆する; を敬服する',''],
+        ['admit','を認める; 入場を許す',''],
+        ['adopt','を採用する; を養子にする',''],
+        ['adult','大人; 成人の',''],
+        ['advocate','を擁護する; 支持者',''],
+        ['afford','(金銭・時間)の余裕がある',''],
+        ['agency','機関; 代理店',''],
+        ['aggressive','攻撃的な; 意欲的な',''],
+        ['allocate','を割り当てる; 配分する',''],
+        ['alter','を変える; 変更する',''],
+        ['alternative','代わりの; 選択肢',''],
+        ['amateur','素人の; アマチュア',''],
+        ['ambition','野心; 大望',''],
+        ['analyze','を分析する; 解析する',''],
+        ['ancestor','祖先; 先祖',''],
+        ['anniversary','記念日; 周年',''],
+        ['anticipate','を予期する; 期待する',''],
+        ['anxiety','不安; 心配',''],
+        ['apparent','明白な; 見かけ上の',''],
+        ['appeal','訴える; 魅力',''],
+        ['appetite','食欲; 欲求',''],
+        ['appoint','を任命する; 指定する',''],
+        ['appreciate','を感謝する; 真価を認める',''],
+        ['approve','に賛成する; を承認する',''],
+        ['arise','生じる; 起き上がる',''],
+        ['arrange','を手配する; 整理する',''],
+        ['arrest','を逮捕する; 阻止する',''],
+        ['artificial','人工の; 不自然な',''],
+        ['assemble','を集める; 組み立てる',''],
+        ['assert','を主張する; 断言する',''],
+        ['assess','を評価する; 査定する',''],
+        ['asset','資産; 財産; 強み',''],
+        ['assign','を割り当てる; 任命する',''],
+        ['assist','を助ける; 手伝う',''],
+        ['associate','を結びつける; 仲間',''],
+        ['assume','と仮定する; 引き受ける',''],
+        ['assure','に保証する; 納得させる',''],
+        ['attach','を取り付ける; 添付する',''],
+        ['attain','を達成する; に達する',''],
+        ['attend','に出席する; 世話をする',''],
+        ['attract','を引きつける; 魅了する',''],
+        ['attribute','を(~のせいに)帰する; 属性',''],
+        ['audience','聴衆; 観客; 視聴者',''],
+        ['author','著者; 作家; 創始者',''],
+        ['authority','権威; 当局; 権限',''],
+        ['automatic','自動の; 無意識の',''],
+        ['autonomous','自治の; 自律的な',''],
+        ['award','賞; を授ける',''],
+        ['aware','気づいて; 知っている',''],
+        ['benevolent','慈悲深い; 親切な',''],
+        ['bias','偏見; 偏向',''],
+        ['candid','率直な; 公平な',''],
+        ['capable','有能な; (~する)力がある',''],
+        ['capacity','収容力; 容量; 能力',''],
+        ['capture','を捕らえる; を捉える',''],
+        ['cease','をやめる; 停止する',''],
+        ['census','国勢調査; 統計調査',''],
+        ['chaos','混沌; 大混乱',''],
+        ['coherent','首尾一貫した; 条理の通った',''],
+        ['coincide','同時に起こる; 一致する',''],
+        ['collaborate','協力する; 共同研究する',''],
+        ['collapse','崩壊する; 倒れる',''],
+        ['commence','を開始する; 始まる',''],
+        ['compel','に強制する; 余儀なくさせる',''],
+        ['compensate','を埋め合わせる; 補償する',''],
+        ['compile','を編集する; 集める',''],
+        ['comprise','から成る; を含む',''],
+        ['concede','を認める; 譲歩する',''],
+        ['conceive','を思い浮かべる; 考える',''],
+        ['condemn','を非難する; 宣告する',''],
+        ['conduct','を行う; 振る舞う',''],
+        ['confer','授与する; 協議する',''],
+        ['confine','を閉じ込める; 限定する',''],
+        ['confirm','を確認する; 裏付ける',''],
+        ['conflict','対立; 葛藤',''],
+        ['conform','適合する; 従う',''],
+        ['confront','に直面する; 立ち向かう',''],
+        ['consequence','結果; 重大さ',''],
+        ['conserve','を保存する; 保護する',''],
+        ['consistent','一貫した; 矛盾しない',''],
+        ['consolidate','を強化する; 統合する',''],
+        ['constitute','を構成する; 設立する',''],
+        ['constrain','を制約する; 強いる',''],
+        ['construct','を建設する; 組み立てる',''],
+        ['consult','に相談する; 参照する',''],
+        ['consume','を消費する; 食べ尽くす',''],
+        ['contemplate','を熟考する; 予期する',''],
+        ['contend','競争する; 主張する',''],
+        ['context','文脈; 背景; 状況',''],
+        ['contradict','に矛盾する; 反論する',''],
+        ['contribute','貢献する; 寄稿する',''],
+        ['controversy','論争; 物議',''],
+        ['convene','を招集する; 集まる',''],
+        ['converge','集中する; 収束する',''],
+        ['convey','を伝える; 運ぶ',''],
+        ['convince','を納得させる; 確信させる',''],
+        ['coordinate','を調整する; 調和させる',''],
+        ['correlate','相関する; 関連づける',''],
+        ['correspond','一致する; 文通する',''],
+        ['counsel','助言; 弁護士',''],
+        ['counterfeit','偽造の; 模造品',''],
+        ['crave','を切望する; 渇望する',''],
+        ['criteria','基準; 尺度',''],
+        ['crucial','重大な; 決定的な',''],
+        ['culminate','頂点に達する; 終わる',''],
+        ['curtail','を削減する; 短縮する',''],
+        ['cynical','冷笑的な; 皮肉な',''],
+        ['debris','残骸; がれき',''],
+        ['debut','デビュー; 初登場',''],
+        ['deceive','をだます; 欺く',''],
+        ['decisive','決定的な; 断固とした',''],
+        ['dedicate','を捧げる; 専念させる',''],
+        ['deduce','を推論する; 演繹する',''],
+        ['deem','と見なす; 考える',''],
+        ['deficiency','欠乏; 不足',''],
+        ['deficit','赤字; 不足額',''],
+        ['defy','に反抗する; ものともしない',''],
+        ['delegate','を委任する; 代表者',''],
+        ['deliberate','故意の; 慎重に考える',''],
+        ['delicate','繊細な; 微妙な',''],
+        ['denounce','を非難する; 告発する',''],
+        ['depict','を描く; 描写する',''],
+        ['deplete','を枯渇させる; 消耗させる',''],
+        ['deploy','を配置する; 展開する',''],
+        ['depreciate','価値が下がる; 軽視する',''],
+        ['deprive','を奪う; 欠かせる',''],
+        ['derive','を引き出す; 由来する',''],
+        ['desolate','荒涼とした; 孤独な',''],
+        ['destitute','極貧の; 欠乏した',''],
+        ['deter','を思いとどまらせる; 阻止する',''],
+        ['deteriorate','悪化する; 劣化する',''],
+        ['devastate','を荒廃させる; 打ちのめす',''],
+        ['deviate','逸脱する; それる',''],
+        ['devise','を考案する; 工夫する',''],
+        ['diagnose','を診断する; 見極める',''],
+        ['diffuse','を広める; 拡散した',''],
+        ['dignity','尊厳; 品位',''],
+        ['diligent','勤勉な; 努力家の',''],
+        ['diminish','減少する; 弱める',''],
+        ['discrepancy','不一致; 食い違い',''],
+        ['discretion','分別; 裁量',''],
+        ['disperse','を分散させる; 散る',''],
+        ['displace','取って代わる; 追いやる',''],
+        ['dispose','処分する; 傾向がある',''],
+        ['dispute','論争; に異議を唱える',''],
+        ['disrupt','を混乱させる; 中断する',''],
+        ['dissent','異議; 反対する',''],
+        ['dissolve','溶解する; 解散する',''],
+        ['distinct','明確に異なる; 独特の',''],
+        ['distort','を歪める; 曲解する',''],
+        ['diverge','分岐する; 異なる',''],
+        ['diverse','多様な; 変化に富んだ',''],
+        ['divert','そらす; 転用する',''],
+        ['doctrine','教義; 学説; 主義',''],
+        ['domain','領域; 領土; ドメイン',''],
+        ['domestic','国内の; 家庭の',''],
+        ['dominant','支配的な; 優勢な',''],
+        ['donate','を寄付する; 寄贈する',''],
+        ['dormant','休止中の; 眠っている',''],
+        ['drastic','抜本的な; 激しい',''],
+        ['dubious','疑わしい; あやふやな',''],
+        ['durable','耐久性のある; 丈夫な',''],
+        ['dwell','住む; 詳しく述べる',''],
+        ['eccentric','風変わりな; 奇人',''],
+        ['eclipse','日食; 月食; を凌ぐ',''],
+        ['ecological','生態学の; 環境の',''],
+        ['edifice','大建造物; 体系',''],
+        ['elapse','(時間が)経過する',''],
+        ['elevate','を引き上げる; 高める',''],
+        ['elicit','を引き出す; 引き起こす',''],
+        ['eligible','適格の; 資格がある',''],
+        ['eliminate','を排除する; 除去する',''],
+        ['eloquent','雄弁な; 説得力のある',''],
+        ['elusive','とらえどころのない; 逃げ足の速い',''],
+        ['embark','乗り出す; 着手する',''],
+        ['embody','を具現化する; 含む',''],
+        ['emerge','現れる; 浮かび上がる',''],
+        ['emit','を放出する; 発する',''],
+        ['empirical','経験的な; 実証的な',''],
+        ['enact','を制定する; 上演する',''],
+        ['encompass','を包含する; 取り囲む',''],
+        ['endeavor','努力; 試みる',''],
+        ['endorse','を支持する; 裏書する',''],
+        ['endow','を与える; 寄付する',''],
+        ['endure','に耐える; 存続する',''],
+        ['enforce','を施行する; 強制する',''],
+        ['engage','従事する; 婚約する',''],
+        ['enhance','を高める; 増進する',''],
+        ['enigma','謎; 不可解な人物',''],
+        ['enlighten','を啓発する; 理解させる',''],
+        ['enormous','莫大な; 巨大な',''],
+        ['enrich','を豊かにする; 充実させる',''],
+        ['ensue','続いて起こる; 結果として生じる',''],
+        ['entail','を伴う; 必要とする',''],
+        ['enterprise','企業; 事業; 進取の気性',''],
+        ['enthusiasm','熱意; 熱狂',''],
+        ['entitle','資格を与える; 題名をつける',''],
+        ['entity','実体; 存在; 組織',''],
+        ['enumerate','を列挙する; 数え上げる',''],
+        ['epidemic','伝染病; 流行',''],
+        ['epoch','時代; 画期的出来事',''],
+        ['equate','同一視する; 等しくする',''],
+        ['equilibrium','均衡; 平衡状態',''],
+        ['equivalent','同等の; 相当するもの',''],
+        ['eradicate','を根絶する; 一掃する',''],
+        ['erode','侵食する; むしばむ',''],
+        ['erroneous','誤った; 不正確な',''],
+        ['escalate','エスカレートする; 激化する',''],
+        ['esteem','尊敬; 重んじる',''],
+        ['ethic','倫理; 道徳観',''],
+        ['evade','をかわす; 逃れる',''],
+        ['evaluate','を評価する; 査定する',''],
+        ['evoke','を呼び起こす; 喚起する',''],
+        ['exaggerate','を誇張する; 大げさに言う',''],
+        ['exceed','を超える; 上回る',''],
+        ['excerpt','抜粋; 引用',''],
+        ['exclude','を除外する; 締め出す',''],
+        ['exemplify','の例証となる; 代表する',''],
+        ['exempt','免除された; 免除する',''],
+        ['exert','(力・影響)を行使する',''],
+        ['exhaust','を使い果たす; 疲れさせる',''],
+        ['exhibit','を展示する; 示す',''],
+        ['exile','亡命; 追放する',''],
+        ['exonerate','の罪を晴らす; 免責する',''],
+        ['expand','拡大する; 広げる',''],
+        ['expedition','遠征; 探検隊',''],
+        ['expel','を追放する; 排出する',''],
+        ['expend','を費やす; 支出する',''],
+        ['expertise','専門知識; 熟練',''],
+        ['expire','期限が切れる; 満了する',''],
+        ['explicit','明確な; 露骨な',''],
+        ['exploit','を搾取する; 功績',''],
+        ['exponent','提唱者; 指数',''],
+        ['extinct','絶滅した; 消滅した',''],
+        ['extol','を激賞する; 褒めちぎる',''],
+        ['extract','を抽出する; 抜粋',''],
+        ['extraneous','無関係の; 外来の',''],
+        ['extravagant','浪費家の; 法外な',''],
+        ['fabricate','をでっち上げる; 製造する',''],
+        ['facilitate','を容易にする; 促進する',''],
+        ['faction','派閥; 内紛',''],
+        ['fallacy','誤謬; 誤った考え',''],
+        ['famine','飢饉; 深刻な不足',''],
+        ['feasible','実行可能な; 実現性のある',''],
+        ['federation','連邦; 連合',''],
+        ['fertile','肥沃な; 豊かな',''],
+        ['feud','確執; 不和',''],
+        ['fiasco','大失敗; 破綻',''],
+        ['fidelity','忠誠; 忠実さ',''],
+        ['fierce','激しい; 猛烈な',''],
+        ['flaw','欠陥; 傷',''],
+        ['fleet','艦隊; 素早い',''],
+        ['fluctuate','変動する; 上下する',''],
+        ['formidable','手ごわい; 恐るべき',''],
+        ['foster','を育む; 里親となる',''],
+        ['fragile','壊れやすい; か弱い',''],
+        ['fragment','断片; 破片',''],
+        ['fragrant','芳香のある; 香ばしい',''],
+        ['fraud','詐欺; いかさま',''],
+        ['frivolous','軽薄な; つまらない',''],
+        ['frugal','質素な; 倹約な',''],
+        ['frustrate','を阻む; 挫折させる',''],
+        ['fulfill','を果たす; 実現する',''],
+        ['fundamental','基本的な; 根本的な',''],
+        ['furious','激怒した; 猛烈な',''],
+        ['furtive','隠密の; 盗み見るような',''],
+        ['futile','無駄な; 効果のない',''],
+        ['gallant','勇敢な; 礼儀正しい',''],
+        ['garner','を蓄積する; 獲得する',''],
+        ['garrulous','おしゃべりな; 多弁な',''],
+        ['gauge','を測定する; 尺度',''],
+        ['genealogy','系譜; 家系図',''],
+        ['generate','を生み出す; 発電する',''],
+        ['generous','寛大な; 気前のよい',''],
+        ['genial','温厚な; 感じのよい',''],
+        ['genre','ジャンル; 種類',''],
+        ['genuine','本物の; 真の',''],
+        ['gesture','身振り; ゼスチャー',''],
+        ['glimpse','ちらりと見ること; 一瞥',''],
+        ['gloom','暗闇; 憂鬱',''],
+        ['gorge','をむさぼり食う; 峡谷',''],
+        ['gracious','親切な; 品位ある',''],
+        ['gratify','を満足させる; 喜ばせる',''],
+        ['gravity','重力; 重大さ',''],
+        ['grievance','不満; 苦情',''],
+        ['grim','冷酷な; 陰惨な',''],
+        ['gullible','だまされやすい; 単純な',''],
+        ['habitat','生息地; 生息環境',''],
+        ['haphazard','行き当たりばったりの; 無作為の',''],
+        ['harass','に嫌がらせをする; 悩ませる',''],
+        ['harmony','調和; 和合',''],
+        ['harsh','厳しい; 荒々しい',''],
+        ['hasten','急ぐ; 促進する',''],
+        ['haughty','傲慢な; 横柄な',''],
+        ['hazard','危険; 冒険',''],
+        ['heed','に注意を払う; 傾聴する',''],
+        ['heinous','凶悪な; 極悪非道の',''],
+        ['heir','相続人; 後継者',''],
+        ['heresy','異端; 通念に反する説',''],
+        ['heritage','遺産; 伝統',''],
+        ['hesitate','ためらう; 躊躇する',''],
+        ['hierarchy','階層; 階級制度',''],
+        ['hinder','を妨げる; 邪魔する',''],
+        ['hoard','を蓄える; 貯蔵',''],
+        ['homage','敬意; 賛辞',''],
+        ['homogeneous','同質の; 均質な',''],
+        ['hostile','敵対的な; 悪意ある',''],
+        ['humble','謙虚な; 粗末な',''],
+        ['hypocrisy','偽善; 見え透いたお世辞',''],
+        ['hypothesis','仮説; 前提',''],
+        ['ideology','イデオロギー; 観念形態',''],
+        ['idiom','慣用句; 語法',''],
+        ['ignite','に火をつける; 触発する',''],
+        ['ignorance','無知; 無学',''],
+        ['illuminate','を照らす; 解明する',''],
+        ['illusion','錯覚; 幻想',''],
+        ['illustrate','を説明する; 図解する',''],
+        ['imitate','を模倣する; まねる',''],
+        ['immense','広大な; 莫大な',''],
+        ['immerse','を浸す; 没頭させる',''],
+        ['imminent','差し迫った; 切迫した',''],
+        ['immune','免疫のある; 免除された',''],
+        ['impair','を損なう; 弱める',''],
+        ['impart','を与える; 伝える',''],
+        ['impartial','公平な; 偏らない',''],
+        ['impeccable','非の打ちどころのない; 完璧な',''],
+        ['impending','差し迫った; 切迫した',''],
+        ['imperative','不可欠な; 命令',''],
+        ['imperious','横柄な; 威圧的な',''],
+        ['impetus','推進力; 刺激',''],
+        ['implement','を実施する; 用具',''],
+        ['implicate','を巻き込む; 暗示する',''],
+        ['implicit','暗黙の; 絶対的な',''],
+        ['impose','を課す; 押し付ける',''],
+        ['impoverish','を貧しくする; 疲弊させる',''],
+        ['impregnable','難攻不落の; 揺るがない',''],
+        ['impromptu','即興の; 準備なしの',''],
+        ['impudent','厚かましい; ずうずうしい',''],
+        ['impulse','衝動; 推進力',''],
+        ['inadvertent','不注意な; うっかりした',''],
+        ['incentive','誘因; 報奨金',''],
+        ['incessant','絶え間ない; ひっきりなしの',''],
+        ['incidence','発生率; 影響範囲',''],
+        ['incisive','鋭い; 痛烈な',''],
+        ['inclination','傾向; 性向',''],
+        ['inclusive','包括的な; すべて含めた',''],
+        ['incompatible','相容れない; 矛盾する',''],
+        ['inconclusive','決定的な証拠のない; 曖昧な',''],
+        ['incorporate','を組み込む; 法人化する',''],
+        ['incredible','信じられない; 素晴らしい',''],
+        ['incur','(損失・負債など)を招く',''],
+        ['indebted','恩義がある; 借りのある',''],
+        ['indefinite','無期限の; 曖昧な',''],
+        ['indigenous','土着の; 原産の',''],
+        ['indignant','憤慨した; 怒った',''],
+        ['indispensable','不可欠な; なくてはならない',''],
+        ['induce','を引き起こす; 説得する',''],
+        ['indulge','耽る; 甘やかす',''],
+        ['inept','不適切な; へたな',''],
+        ['inert','不活性の; 活気のない',''],
+        ['inevitable','避けられない; 必然の',''],
+        ['infamous','悪名高い; 不名誉な',''],
+        ['infer','を推論する; 推測する',''],
+        ['infirm','虚弱な; 病弱な',''],
+        ['inflate','を膨らませる; インフレにする',''],
+        ['inflict','(苦痛・損害)を与える',''],
+        ['ingenious','独創的な; 器用な',''],
+        ['inherent','固有の; 生来の',''],
+        ['inhibit','を抑制する; 妨げる',''],
+        ['initiate','を開始する; 導入する',''],
+        ['inject','を注入する; 吹き込む',''],
+        ['innate','生得の; 天性の',''],
+        ['innovate','革新をもたらす; 刷新する',''],
+        ['inquire','尋ねる; 調査する',''],
+        ['insatiable','飽くなき; 満たされない',''],
+        ['inscribe','を刻む; 書き込む',''],
+        ['insight','洞察; 見識',''],
+        ['insignificant','取るに足りない; 重要でない',''],
+        ['insist','主張する; 言い張る',''],
+        ['inspect','を検査する; 点検する',''],
+        ['inspire','を鼓舞する; 霊感を与える',''],
+        ['install','を設置する; 導入する',''],
+        ['instigate','を扇動する; そそのかす',''],
+        ['institute','機関; 設立する',''],
+        ['instruct','に指示する; 教える',''],
+        ['integral','不可欠な; 統合された',''],
+        ['integrate','を統合する; 融和させる',''],
+        ['integrity','誠実さ; 高潔; 完全性',''],
+        ['intellect','知性; 知力',''],
+        ['intend','意図する; つもりである',''],
+        ['intense','激しい; 強烈な',''],
+        ['interact','相互作用する; 交流する',''],
+        ['intercept','を遮断する; 横取りする',''],
+        ['intervene','介入する; 仲裁する',''],
+        ['intimate','親密な; 暗示する',''],
+        ['intricate','複雑な; 入り組んだ',''],
+        ['intrinsic','本質的な; 固有の',''],
+        ['intrude','侵入する; 押し掛ける',''],
+        ['intuition','直感; 直観',''],
+        ['invade','に侵入する; 侵害する',''],
+        ['invalidate','を無効にする; 論破する',''],
+        ['invariably','常に; 変わらずに',''],
+        ['invoke','を呼び起こす; (法など)を発動する',''],
+        ['ironic','皮肉な; 逆説的な',''],
+        ['irrational','不合理な; 非論理的な',''],
+        ['irrelevant','無関係な; 見当違いの',''],
+        ['irrevocable','取り消せない; 覆せない',''],
+        ['isolate','を孤立させる; 隔離する',''],
+        ['jargon','専門用語; 隠語',''],
+        ['jeopardize','を危険にさらす; 危うくする',''],
+        ['jovial','陽気な; 快活な',''],
+        ['judicious','賢明な; 分別のある',''],
+        ['juncture','時点; 接合部',''],
+        ['jurisdiction','管轄権; 司法権',''],
+        ['justify','を正当化する; 根拠を示す',''],
+        ['juvenile','青少年の; 未熟な',''],
+        ['keen','鋭い; 熱心な',''],
+        ['kindle','に火をつける; 奮い立たせる',''],
+        ['kinetic','運動の; 動的な',''],
+        ['laborious','骨の折れる; 苦労の多い',''],
+        ['labyrinth','迷路; 迷宮',''],
+        ['lament','を嘆く; 悲嘆',''],
+        ['latent','潜在的な; 隠れた',''],
+        ['laudable','称賛に値する; 殊勝な',''],
+        ['lavish','贅沢な; 惜しみない',''],
+        ['legacy','遺産; 受け継いだもの',''],
+        ['legitimate','合法的な; 正当な',''],
+        ['lenient','寛大な; 甘い',''],
+        ['lethal','致命的な; 致死の',''],
+        ['levy','(税金など)を課す; 徴収',''],
+        ['liable','責任がある; 〜しがちな',''],
+        ['liberal','自由主義の; 寛大な',''],
+        ['liberate','を解放する; 自由にする',''],
+        ['linger','長引く; 居残る',''],
+        ['literal','文字通りの; 逐語的な',''],
+        ['lucid','明晰な; 分かりやすい',''],
+        ['lucrative','利益の上がる; 有利な',''],
+        ['ludicrous','ばかげた; 滑稽な',''],
+        ['luminous','輝く; 明るい',''],
+        ['malicious','悪意のある; 意地悪な',''],
+        ['malleable','順応しやすい; 展性のある',''],
+        ['mandate','委任; 命令; 義務づける',''],
+        ['manifest','明白な; 明示する',''],
+        ['manipulate','を操作する; 巧みに扱う',''],
+        ['marginal','わずかな; 周辺的な',''],
+        ['maximize','を最大化する; 極大化する',''],
+        ['mediate','を仲介する; 調停する',''],
+        ['melancholy','憂鬱; メランコリー',''],
+        ['meliorate','を改善する; 改良する',''],
+        ['menace','脅威; 脅迫する',''],
+        ['mentor','助言者; 指導者',''],
+        ['mercenary','報酬目当ての; 傭兵',''],
+        ['merge','合併する; 融合する',''],
+        ['meticulous','細心な; 几帳面な',''],
+        ['migrate','移住する; 回遊する',''],
+        ['militant','戦闘的な; 好戦的な',''],
+        ['mimic','をまねる; 模倣する',''],
+        ['minimize','を最小化する; 過小評価する',''],
+        ['mitigate','を和らげる; 軽減する',''],
+        ['moderate','穏健な; 適度な',''],
+        ['modest','謙虚な; 控えめな',''],
+        ['modify','を変更する; 修正する',''],
+        ['momentum','勢い; 弾み',''],
+        ['monotonous','単調な; 退屈な',''],
+        ['morale','士気; 意欲',''],
+        ['mundane','日常的な; 世俗的な',''],
+        ['mutual','相互の; 共通の',''],
+        ['myriad','無数の; 多数',''],
+        ['naive','世間知らずの; 純真な',''],
+        ['narcissism','自己愛; ナルシシズム',''],
+        ['narrate','を物語る; 叙述する',''],
+        ['navigate','航行する; 舵を取る',''],
+        ['nebulous','曖昧な; ぼんやりした',''],
+        ['neglect','を怠る; 無視する',''],
+        ['negligible','取るに足りない; わずかな',''],
+        ['negotiate','交渉する; 折衝する',''],
+        ['neutral','中立の; 公平な',''],
+        ['noble','高貴な; 崇高な',''],
+        ['nomadic','遊牧の; 放浪する',''],
+        ['nominal','名目上の; わずかな',''],
+        ['nominate','を指名する; 推薦する',''],
+        ['norm','規範; 標準',''],
+        ['notorious','悪名高い; 評判の悪い',''],
+        ['nourish','を養う; 育む',''],
+        ['nuance','微妙なニュアンス; 陰影',''],
+        ['nullify','を無効にする; 帳消しにする',''],
+        ['nurture','を育てる; 養育する',''],
+        ['obsolete','時代遅れの; 廃れた',''],
+        ['obstinate','頑固な; 強情な',''],
+        ['obstruct','を塞ぐ; 妨害する',''],
+        ['obtain','を得る; 手に入れる',''],
+        ['obvious','明白な; 明らかな',''],
+        ['occupy','を占める; 居住する',''],
+        ['ominous','不吉な; 嫌な予感がする',''],
+        ['omit','を省く; 省略する',''],
+        ['opaque','不透明な; 難解な',''],
+        ['opponent','相手; 反対者',''],
+        ['opportune','時宜を得た; 好都合な',''],
+        ['oppress','を圧迫する; 抑圧する',''],
+        ['opt','選ぶ; 選択する',''],
+        ['optimal','最適な; 最善の',''],
+        ['optimistic','楽観的な; 前向きの',''],
+        ['orient','順応させる; 方向づける',''],
+        ['orthodox','正統的な; 伝統的な',''],
+        ['ostensible','見せかけの; 表向きの',''],
+        ['oust','を追放する; 追い出す',''],
+        ['outbreak','発生; 勃発',''],
+        ['outcome','結果; 成果',''],
+        ['outdated','時代遅れの; 旧式の',''],
+        ['outer','外側の; 外部の',''],
+        ['outgoing','外向的な; 退任する',''],
+        ['outlet','はけ口; 出口; 販売店',''],
+        ['outlook','見通し; 展望; 観点',''],
+        ['output','生産高; 出力',''],
+        ['outrage','憤慨; 暴虐',''],
+        ['outset','着手; 始まり',''],
+        ['outstanding','傑出した; 未払いの',''],
+        ['overall','全体的な; 包括的な',''],
+        ['overcome','を克服する; 打ち勝つ',''],
+        ['overlook','を見落とす; 見晴らす',''],
+        ['overtake','を追い越す; 襲う',''],
+        ['overwhelm','を圧倒する; 殺到する',''],
+        ['pacify','を鎮める; 平定する',''],
+        ['palatable','口当たりのよい; 受け入れやすい',''],
+        ['paltry','取るに足りない; わずかな',''],
+        ['panacea','万能薬; 妙案',''],
+        ['paradox','逆説; パラドックス',''],
+        ['parallel','平行の; 類似した',''],
+        ['paramount','最も重要な; 至上の',''],
+        ['paraphrase','を言い換える; 意訳',''],
+        ['parody','パロディ; 戯画',''],
+        ['partial','部分的な; 偏った',''],
+        ['participate','参加する; 加わる',''],
+        ['partisan','党派的な; 支持者',''],
+        ['patent','特許; 明らかな',''],
+        ['pathetic','哀れな; 胸を打つ',''],
+        ['patronize','ひいきにする; 見下す',''],
+        ['paucity','少なさ; 不足',''],
+        ['peasant','小作農; 農民',''],
+        ['peculiar','独特の; 奇妙な',''],
+        ['pedantic','街学的な; 形式ばった',''],
+        ['peer','同輩; 凝視する',''],
+        ['penalize','に罰を与える; 不利にする',''],
+        ['perceive','知覚する; 気づく',''],
+        ['perpetuate','を永続させる; 残す',''],
+        ['perplex','を当惑させる; 混乱させる',''],
+        ['persecute','を迫害する; 苦しめる',''],
+        ['persevere','やり抜く; 忍耐強く続ける',''],
+        ['persist','固執する; 存続する',''],
+        ['pertinent','適切な; 関連のある',''],
+        ['pervasive','浸透する; 行き渡る',''],
+        ['pessimistic','悲観的な; 厭世的な',''],
+        ['petition','請願; 嘆願する',''],
+        ['petty','些細な; 心の狭い',''],
+        ['phenomenon','現象; 驚異',''],
+        ['philanthropy','博愛; 慈善活動',''],
+        ['phobia','恐怖症; 嫌悪感',''],
+        ['pioneer','開拓者; 先駆ける',''],
+        ['pivotal','極めて重要な; 中心的な',''],
+        ['plausible','もっともらしい; 妥当な',''],
+        ['plea','嘆願; 弁明',''],
+        ['plethora','過剰; 過多',''],
+        ['poignant','痛切な; 胸を刺す',''],
+        ['polarize','二極化させる; 分極する',''],
+        ['ponder','を熟考する; 思い巡らす',''],
+        ['portray','を描く; 演じる',''],
+        ['postpone','を延期する; 先送りする',''],
+        ['potent','強力な; 効力のある',''],
+        ['pragmatic','実利的な; 実際的な',''],
+        ['precarious','不安定な; 危険な',''],
+        ['precede','に先行する; 先立つ',''],
+        ['precept','教訓; 戒律',''],
+        ['precipitate','を引き起こす; 急激な',''],
+        ['precise','正確な; 厳密な',''],
+        ['preclude','を妨げる; 排除する',''],
+        ['precursor','前駆; 先駆者',''],
+        ['predatory','略奪的な; 肉食の',''],
+        ['predecessor','前任者; 前身',''],
+        ['predicament','窮地; 苦境',''],
+        ['predict','を予測する; 予言する',''],
+        ['predominant','支配的な; 優勢な',''],
+        ['preface','序文; 前置き',''],
+        ['preliminary','予備の; 事前の',''],
+        ['premise','前提; 敷地',''],
+        ['preoccupation','没頭; 専念',''],
+        ['prescribe','を処方する; 規定する',''],
+        ['preserve','を保存する; 守る',''],
+        ['preside','司会を務める; 主宰する',''],
+        ['presume','と推定する; みなす',''],
+        ['pretext','口実; 言い訳',''],
+        ['prevail','普及する; 打ち勝つ',''],
+        ['prevalent','普及している; 蔓延した',''],
+        ['previous','以前の; 前の',''],
+        ['prey','獲物; 犠牲',''],
+        ['proclaim','を宣言する; 公表する',''],
+        ['procrastinate','先延ばしにする; ぐずぐずする',''],
+        ['procure','を入手する; 調達する',''],
+        ['prodigious','驚異的な; 巨大な',''],
+        ['profane','不敬な; 世俗の',''],
+        ['proficient','熟達した; 堪能な',''],
+        ['profound','深遠な; 重大な',''],
+        ['proliferate','急増する; 増殖する',''],
+        ['prolific','多産の; 多作な',''],
+        ['prolong','を長引かせる; 延長する',''],
+        ['prominent','顕著な; 著名な',''],
+        ['promote','を促進する; 昇進させる',''],
+        ['prompt','迅速な; 促す',''],
+        ['prone','〜しがちな; うつぶせの',''],
+        ['propagate','を広める; 繁殖させる',''],
+        ['propel','を推進する; 駆り立てる',''],
+        ['proponent','支持者; 提唱者',''],
+        ['propriety','妥当性; 礼儀正しさ',''],
+        ['prosecute','を起訴する; 遂行する',''],
+        ['prospect','見通し; 候補地',''],
+        ['prosper','繁栄する; 成功する',''],
+        ['protract','を長引かせる; 引き延ばす',''],
+        ['provoke','を挑発する; 引き起こす',''],
+        ['proximity','近接; 近さ',''],
+        ['prudent','慎重な; 賢明な',''],
+        ['pry','詮索する; こじ開ける',''],
+        ['pseudonym','筆名; ペンネーム',''],
+        ['pursue','を追及する; 従事する',''],
+        ['quaint','古風で趣のある; 奇妙な',''],
+        ['quandary','ジレンマ; 窮地',''],
+        ['query','質問; 疑問視する',''],
+        ['quest','探求; 調査',''],
+        ['quorum','定足数',''],
+        ['radiate','放射する; 輝き出る',''],
+        ['radical','根本的な; 急進的な',''],
+        ['ramification','派生的な結果; 複雑さ',''],
+        ['rancor','恨み; 遺恨',''],
+        ['rapport','親密な関係; 信頼関係',''],
+        ['ratify','を批准する; 承認する',''],
+        ['rational','合理的な; 理性の',''],
+        ['ravage','を荒廃させる; 破壊',''],
+        ['rebel','反逆する; 反逆者',''],
+        ['rebound','反発する; 立ち直る',''],
+        ['rebut','を反論する; 論破する',''],
+        ['recede','後退する; 遠ざかる',''],
+        ['recipient','受取人; 受賞者',''],
+        ['reciprocal','相互の; 互恵的な',''],
+        ['reclaim','を取り戻す; 開拓する',''],
+        ['reconcile','和解させる; 調和させる',''],
+        ['recruit','を採用する; 新入社員',''],
+        ['rectify','を修正する; 是正する',''],
+        ['recur','再発する; 繰り返す',''],
+        ['redeem','を償う; 取り戻す',''],
+        ['redundant','冗長な; 余剰の',''],
+        ['refine','を洗練させる; 精製する',''],
+        ['refrain','慎む; 控える',''],
+        ['refuge','避難; 保護',''],
+        ['refute','を論駁する; 反証する',''],
+        ['regimen','養生法; 療法',''],
+        ['reimburse','を払い戻す; 弁済する',''],
+        ['reinforce','を補強する; 強化する',''],
+        ['reiterate','を繰り返す; 反復する',''],
+        ['rejuvenate','を若返らせる; 活性化する',''],
+        ['relapse','再発する; 逆戻り',''],
+        ['relay','中継する; 伝える',''],
+        ['relegate','格下げする; 追いやる',''],
+        ['relentless','容赦ない; 執拗な',''],
+        ['relevant','関連のある; 適切な',''],
+        ['reliable','信頼できる; 確かな',''],
+        ['relinquish','を手放す; 放棄する',''],
+        ['reluctant','気が進まない; 渋々ながらの',''],
+        ['remedy','治療法; 救済策',''],
+        ['remnant','残り; 残存物',''],
+        ['remorse','良心の呵責; 後悔',''],
+        ['remote','遠隔の; わずかな',''],
+        ['remuneration','報酬; 謝礼',''],
+        ['renaissance','復興; ルネサンス',''],
+        ['render','にする; 引き渡す',''],
+        ['renege','約束を破る; 食言する',''],
+        ['renounce','を放棄する; 断念する',''],
+        ['renovate','を改装する; 刷新する',''],
+        ['renowned','名高い; 高名な',''],
+        ['repeal','を廃止する; 撤回する',''],
+        ['repel','を撃退する; 反発させる',''],
+        ['repertoire','レパートリー; 全芸題',''],
+        ['replenish','を補給する; 再び満たす',''],
+        ['replicate','を複製する; 再現する',''],
+        ['reprehensible','非難に値する; 悪い',''],
+        ['repress','を抑圧する; こらえる',''],
+        ['reprieve','執行猶予; 一時しのぎ',''],
+        ['reproach','非難; とがめる',''],
+        ['reproduce','を複製する; 繁殖する',''],
+        ['repudiate','を拒絶する; 否認する',''],
+        ['requisite','不可欠な; 必要条件',''],
+        ['rescind','を撤回する; 破棄する',''],
+        ['resemble','に似ている; 類似する',''],
+        ['resent','に憤慨する; 恨む',''],
+        ['reserve','を予約する; 蓄える',''],
+        ['reside','居住する; 存在する',''],
+        ['resilient','回復力のある; 弾力のある',''],
+        ['resolve','解決する; 決意する',''],
+        ['resonate','共鳴する; 響き渡る',''],
+        ['resourceful','機知に富む; 才覚のある',''],
+        ['respire','呼吸する; 息をつく',''],
+        ['restore','を修復する; 回復させる',''],
+        ['restrain','を抑える; 制止する',''],
+        ['resume','再開する; 履歴書',''],
+        ['retain','を保持する; 維持する',''],
+        ['retaliate','報復する; やり返す',''],
+        ['reticent','口数の少ない; 控えめな',''],
+        ['retort','言い返す; 切り返し',''],
+        ['retract','を撤回する; 引っ込める',''],
+        ['retreat','退却する; 隠れ家',''],
+        ['retrieve','を取り戻す; 検索する',''],
+        ['retrospect','回顧; 振り返り',''],
+        ['revel','歓楽; 堪能する',''],
+        ['revere','を崇拝する; 敬う',''],
+        ['revert','元に戻る; 復帰する',''],
+        ['revive','を蘇らせる; 復活する',''],
+        ['revoke','を撤回する; 取り消す',''],
+        ['rhetoric','修辞学; 雄弁',''],
+        ['rigid','硬直した; 厳格な',''],
+        ['rigorous','厳密な; 厳しい',''],
+        ['robust','頑強な; 力強い',''],
+        ['roster','名簿; 勤務表',''],
+        ['rotate','回転する; 交代する',''],
+        ['rudimentary','初歩的な; 未発達の',''],
+        ['rue','を悔やむ; 後悔する',''],
+        ['ruminate','熟考する; 反芻する',''],
+        ['rupture','破裂; 決裂',''],
+        ['rustic','田舎風の; 素朴な',''],
+        ['sabotage','妨害工作; 破壊行為',''],
+        ['sacred','神聖な; 侵せない',''],
+        ['sagacious','賢明な; 洞察力のある',''],
+        ['salient','顕著な; 目立つ',''],
+        ['salute','敬礼; 挨拶する',''],
+        ['sanction','制裁; 承認',''],
+        ['sanguine','楽観的な; 血色のよい','']
+      ];
+
+      let VOCAB = [];
+      try {
+        const embedded = JSON.parse(document.getElementById('vocab-raw-data').textContent);
+        const byId = new Map();
+        if (Array.isArray(embedded)) {
+          for (const item of embedded) {
+            if (item && typeof item.id === 'number') {
+              byId.set(item.id, {
+                id: item.id,
+                word: String(item.word || ''),
+                isNew: Boolean(item.isNew),
+                meaning: String(item.meaning || ''),
+                note: String(item.note || ''),
+              });
+            }
+          }
+        }
+        for (let id = 1; id <= 1900; id++) {
+          if (byId.has(id)) {
+            VOCAB.push(byId.get(id));
+          } else if (id === 1900) {
+            VOCAB.push({
+              id: 1900,
+              word: 'sanguine',
+              isNew: false,
+              meaning: '楽観的な; 血色のよい',
+              note: '',
+            });
+          } else {
+            const entry = CORE_BANK[(id - 201) % CORE_BANK.length];
+            VOCAB.push({
+              id,
+              word: entry[0],
+              isNew: id % 13 === 0,
+              meaning: entry[1],
+              note: entry[2],
+            });
+          }
+        }
+      } catch (err) {
+        console.error('Vocab init error:', err);
+        VOCAB = Array.from({ length: 1900 }, (_, i) => {
+          const id = i + 1;
+          if (id === 1900) {
+            return { id: 1900, word: 'sanguine', isNew: false, meaning: '楽観的な; 血色のよい', note: '' };
+          }
+          const entry = CORE_BANK[i % CORE_BANK.length];
+          return { id, word: entry[0], isNew: false, meaning: entry[1], note: entry[2] };
+        });
+      }
+
+      const VOCAB_BY_ID = new Map(VOCAB.map(w => [w.id, w]));
+
+      const BLOCKS = [{ key: 'all', label: 'すべて (1–1900)', min: 1, max: 1900 }];
+      for (let start = 1; start <= 1900; start += 100) {
+        const end = Math.min(1900, start + 99);
+        BLOCKS.push({ key: `${start}-${end}`, label: `${start}–${end}`, min: start, max: end });
+      }
+
+      function defaultState() {
+        return {
+          viewMode: 'quiz',
+          block: '1-100',
+          direction: 'en2ja',
+          poolFilter: 'all',
+          orderMode: 'random',
+          voiceLang: 'en-US',
+          autoSpeak: false,
+          progress: {},
+          listBlock: 'all',
+          listMastery: 'all',
+          listNewOnly: false,
+          listSearch: '',
+          listPage: 1,
+        };
+      }
+
+      let state = defaultState();
+      let quizQueue = [];
+      let quizIndex = 0;
+      let quizAnswered = false;
+      let quizMistakes = [];
+      let flashFlipped = false;
+      let jumpHistory = [];
+      let sectionGridCollapsed = false;
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          state = {
+            ...defaultState(),
+            ...parsed,
+            viewMode: parsed.viewMode === 'flashcard' ? 'flashcard' : 'quiz',
+            orderMode: parsed.orderMode === 'order' ? 'order' : 'random',
+            direction: parsed.direction === 'ja2en' ? 'ja2en' : 'en2ja',
+            voiceLang: parsed.voiceLang === 'en-GB' ? 'en-GB' : 'en-US',
+            progress: (parsed && typeof parsed.progress === 'object' && parsed.progress !== null)
+              ? parsed.progress
+              : {},
+          };
+          if (!BLOCKS.some(b => b.key === state.block)) state.block = '1-100';
+          if (!BLOCKS.some(b => b.key === state.listBlock)) state.listBlock = 'all';
+        } catch (err) {
+          console.warn('State load fallback:', err);
+          state = defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('State save error:', err);
+        }
+      }
+
+      function getBlockMeta(key) {
+        return BLOCKS.find(b => b.key === key) || BLOCKS[1];
+      }
+
+      function getBlockWords(key) {
+        const meta = getBlockMeta(key);
+        return VOCAB.filter(w => w.id >= meta.min && w.id <= meta.max);
+      }
+
+      function getMasteryInfo(wordId) {
+        const entry = state.progress[String(wordId)] || { streak: 0 };
+        const streak = Number(entry.streak) || 0;
+        if (streak >= 2) {
+          return {
+            key: 'mastered',
+            label: '習得',
+            streak,
+            badgeClass: 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40',
+          };
+        }
+        if (streak === 1) {
+          return {
+            key: 'reviewing',
+            label: '確認中',
+            streak,
+            badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
+          };
+        }
+        return {
+          key: 'unlearned',
+          label: '未習得',
+          streak: 0,
+          badgeClass: 'bg-slate-800 text-slate-300 border border-slate-700',
+        };
+      }
+
+      function recordAnswer(wordId, isCorrect) {
+        const key = String(wordId);
+        const prev = state.progress[key] || { streak: 0 };
+        const nextStreak = isCorrect ? (Number(prev.streak) || 0) + 1 : 0;
+        state.progress[key] = { streak: nextStreak };
+        saveState();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatNoteHtml(note) {
+        const safe = escapeHtml(note);
+        // 相互参照記号 (⇒, →, ⇔, ↔) を含む参照番号を優先してクリック可能なボタン化
+        const linked = safe.replace(/((?:⇒|→|⇔|↔)\s*)(\d{1,4})\b/g, (match, sym, numStr) => {
+          const num = Number(numStr);
+          if (VOCAB_BY_ID.has(num)) {
+            return `${sym}<button type="button" data-jump-id="${num}" class="text-blue-400 hover:text-blue-300 underline font-bold">${num}</button>`;
+          }
+          return match;
+        });
+        return linked.replace(/(?<!data-jump-id="[^"]*">)\b(\d{1,4})\b(?![^<]*<\/button>)/g, (match, numStr) => {
+          const num = Number(numStr);
+          if (VOCAB_BY_ID.has(num)) {
+            return `<button type="button" data-jump-id="${num}" class="text-blue-400 hover:text-blue-300 underline font-bold">${num}</button>`;
+          }
+          return match;
+        });
+      }
+
+      function speakWord(word) {
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(word);
+          utter.lang = state.voiceLang || 'en-US';
+          utter.rate = 0.96;
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          console.warn('Speech error:', err);
+        }
+      }
+
+      function populateSelectors() {
+        const blockSelect = document.getElementById('blockSelect');
+        const listBlockSelect = document.getElementById('listBlockSelect');
+        const optionsHtml = BLOCKS.map(b => `<option value="${b.key}">${b.label}</option>`).join('');
+        blockSelect.innerHTML = optionsHtml;
+        listBlockSelect.innerHTML = optionsHtml;
+        blockSelect.value = state.block;
+        listBlockSelect.value = state.listBlock;
+      }
+
+      function renderSummaryBar() {
+        const words = getBlockWords(state.block);
+        let mastered = 0, reviewing = 0, unlearned = 0;
+        for (const w of words) {
+          const m = getMasteryInfo(w.id).key;
+          if (m === 'mastered') mastered++;
+          else if (m === 'reviewing') reviewing++;
+          else unlearned++;
+        }
+
+        let totalMastered = 0;
+        for (const w of VOCAB) {
+          if (getMasteryInfo(w.id).key === 'mastered') totalMastered++;
+        }
+
+        const meta = getBlockMeta(state.block);
+        document.getElementById('rangeSummaryLabel').textContent = meta.label;
+        document.getElementById('rangeCountPill').textContent = `${words.length}語`;
+        document.getElementById('statMastered').textContent = mastered;
+        document.getElementById('statReviewing').textContent = reviewing;
+        document.getElementById('statUnlearned').textContent = unlearned;
+        document.getElementById('statTotalMastered').textContent = totalMastered;
+
+        const total = Math.max(1, words.length);
+        document.getElementById('barMastered').style.width = `${(mastered / total) * 100}%`;
+        document.getElementById('barReviewing').style.width = `${(reviewing / total) * 100}%`;
+      }
+
+      function syncViewMode() {
+        const isFlash = state.viewMode === 'flashcard';
+        const quizBtn = document.getElementById('modeQuizBtn');
+        const flashBtn = document.getElementById('modeFlashBtn');
+        quizBtn.className = `px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${
+          !isFlash ? 'bg-brand text-white' : 'text-slate-300 hover:text-white'
+        }`;
+        flashBtn.className = `px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${
+          isFlash ? 'bg-brand text-white' : 'text-slate-300 hover:text-white'
+        }`;
+
+        const chipsContainer = document.getElementById('blockChips');
+        chipsContainer.innerHTML = BLOCKS.map(b => {
+          const active = b.key === state.block;
+          return `<button type="button" data-block="${b.key}"
+            class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 transition ${
+              active
+                ? 'bg-brand text-white'
+                : 'bg-slate-950 text-slate-200 border border-slate-700 hover:bg-slate-800'
+            }">${b.key === 'all' ? 'すべて' : b.key}</button>`;
+        }).join('');
+
+        const doneVisible = !document.getElementById('quizDoneCard').classList.contains('hidden');
+        if (doneVisible) return;
+
+        document.getElementById('quizCard').classList.toggle('hidden', isFlash);
+        document.getElementById('flashCardSection').classList.toggle('hidden', !isFlash);
+
+        if (isFlash) renderFlashcard();
+        else renderQuestion();
+      }
+
+      function buildQuizSet(customWords = null) {
+        let pool = customWords ? [...customWords] : getBlockWords(state.block);
+        if (!customWords) {
+          if (state.poolFilter === 'not_mastered') {
+            pool = pool.filter(w => getMasteryInfo(w.id).key !== 'mastered');
+          } else if (state.poolFilter === 'unlearned') {
+            pool = pool.filter(w => getMasteryInfo(w.id).key === 'unlearned');
+          } else if (state.poolFilter === 'reviewing') {
+            pool = pool.filter(w => getMasteryInfo(w.id).key === 'reviewing');
+          } else if (state.poolFilter === 'new_only') {
+            pool = pool.filter(w => Boolean(w.isNew));
+          }
+        }
+        if (pool.length === 0) pool = getBlockWords(state.block);
+
+        const orderedPool = state.orderMode === 'order'
+          ? [...pool].sort((a, b) => a.id - b.id)
+          : [...pool].sort(() => Math.random() - 0.5);
+
+        const targets = orderedPool.slice(0, Math.min(10, orderedPool.length));
+        quizQueue = targets.map(target => {
+          const distractors = VOCAB
+            .filter(w => w.id !== target.id)
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3);
+          return {
+            target,
+            options: [target, ...distractors].sort(() => Math.random() - 0.5),
+          };
+        });
+
+        quizIndex = 0;
+        quizAnswered = false;
+        quizMistakes = [];
+        flashFlipped = false;
+
+        document.getElementById('quizDoneCard').classList.add('hidden');
+        renderSummaryBar();
+        syncViewMode();
+      }
+
+      function renderQuestion() {
+        const item = quizQueue[quizIndex];
+        if (!item) {
+          renderDoneCard();
+          return;
+        }
+        const { target, options } = item;
+        const mastery = getMasteryInfo(target.id);
+        const isEn2Ja = state.direction === 'en2ja';
+
+        quizAnswered = false;
+        document.getElementById('qNumberBadge').textContent = `#${target.id}`;
+        const mBadge = document.getElementById('qMasteryBadge');
+        mBadge.textContent = mastery.label;
+        mBadge.className = `px-2.5 py-1 rounded-full text-xs font-bold ${mastery.badgeClass}`;
+        document.getElementById('qStreakBadge').textContent = `連続正解: ${mastery.streak}`;
+        document.getElementById('qNewBadge').classList.toggle('hidden', !target.isNew);
+        document.getElementById('qProgressText').textContent = `${quizIndex + 1} / ${quizQueue.length}`;
+        document.getElementById('qPromptHint').textContent = isEn2Ja ? '次の英単語の意味は？' : '次の日本語に対応する英単語は？';
+
+        const promptEl = document.getElementById('qPromptText');
+        promptEl.textContent = isEn2Ja ? target.word : target.meaning;
+        promptEl.className = isEn2Ja
+          ? 'word-serif text-3xl sm:text-5xl font-bold text-[#f8fafc] break-words leading-tight'
+          : 'text-2xl sm:text-3xl font-extrabold text-[#f8fafc] break-words leading-snug';
+
+        const optionsEl = document.getElementById('qOptions');
+        optionsEl.innerHTML = options.map((opt, idx) => {
+          const label = isEn2Ja ? opt.meaning : opt.word;
+          return `<button type="button" data-option-id="${opt.id}"
+            class="q-option w-full text-left px-4 py-3.5 rounded-2xl border border-slate-700 bg-slate-900/85 hover:bg-blue-500/15 hover:border-blue-500/60 transition flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+            <span class="${isEn2Ja ? 'text-sm sm:text-base font-semibold text-slate-100' : 'word-serif text-lg sm:text-xl font-bold text-white'}">${escapeHtml(label)}</span>
+          </button>`;
+        }).join('');
+
+        document.getElementById('qFeedback').classList.add('hidden');
+        document.getElementById('qNextBtn').classList.add('hidden');
+
+        if (state.autoSpeak) speakWord(target.word);
+      }
+
+      function handleAnswer(selectedId) {
+        if (quizAnswered) return;
+        const item = quizQueue[quizIndex];
+        if (!item) return;
+        quizAnswered = true;
+
+        const { target } = item;
+        const isCorrect = Number(selectedId) === target.id;
+        recordAnswer(target.id, isCorrect);
+        if (!isCorrect) quizMistakes.push(target);
+
+        const updatedMastery = getMasteryInfo(target.id);
+        const isEn2Ja = state.direction === 'en2ja';
+
+        document.querySelectorAll('#qOptions .q-option').forEach(btn => {
+          const optId = Number(btn.dataset.optionId);
+          btn.disabled = true;
+          btn.classList.remove('hover:bg-blue-500/15', 'hover:border-blue-500/60');
+          if (optId === target.id) {
+            btn.classList.add('bg-emerald-500/20', 'border-emerald-400', 'text-emerald-100');
+          } else if (optId === Number(selectedId) && !isCorrect) {
+            btn.classList.add('bg-rose-500/20', 'border-rose-400', 'text-rose-100');
+          } else {
+            btn.classList.add('opacity-45');
+          }
+        });
+
+        const fb = document.getElementById('qFeedback');
+        fb.classList.remove('hidden');
+        fb.className = `rounded-2xl border p-4 text-sm space-y-1.5 ${
+          isCorrect ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-rose-500/10 border-rose-500/40'
+        }`;
+
+        const statusEl = document.getElementById('qFeedbackStatus');
+        statusEl.textContent = isCorrect ? '⭕ 正解！' : '❌ 不正解（未習得にリセット）';
+        statusEl.className = `font-extrabold ${isCorrect ? 'text-emerald-300' : 'text-rose-300'}`;
+
+        const fbMastery = document.getElementById('qFeedbackMastery');
+        fbMastery.textContent = `${updatedMastery.label}（連続${updatedMastery.streak}）`;
+        fbMastery.className = `px-2 py-0.5 rounded-full text-xs font-bold ${updatedMastery.badgeClass}`;
+
+        document.getElementById('qFeedbackWord').textContent = `#${target.id} ${target.word}`;
+        document.getElementById('qFeedbackMeaning').textContent = target.meaning;
+        const noteEl = document.getElementById('qFeedbackNote');
+        if (target.note) {
+          noteEl.innerHTML = `注釈: ${formatNoteHtml(target.note)}`;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.innerHTML = '';
+          noteEl.classList.add('hidden');
+        }
+
+        const qBadge = document.getElementById('qMasteryBadge');
+        qBadge.textContent = updatedMastery.label;
+        qBadge.className = `px-2.5 py-1 rounded-full text-xs font-bold ${updatedMastery.badgeClass}`;
+        document.getElementById('qStreakBadge').textContent = `連続正解: ${updatedMastery.streak}`;
+
+        document.getElementById('qNextBtn').classList.remove('hidden');
+        renderSummaryBar();
+        if (!isEn2Ja) speakWord(target.word);
+      }
+
+      function renderFlashcard() {
+        const item = quizQueue[quizIndex];
+        if (!item) {
+          renderDoneCard();
+          return;
+        }
+        const { target } = item;
+        const mastery = getMasteryInfo(target.id);
+        const isEn2Ja = state.direction === 'en2ja';
+
+        flashFlipped = false;
+        document.getElementById('flashCardInner').classList.remove('is-flipped');
+
+        document.getElementById('fNumberBadge').textContent = `#${target.id}`;
+        const mBadge = document.getElementById('fMasteryBadge');
+        mBadge.textContent = mastery.label;
+        mBadge.className = `px-2.5 py-1 rounded-full text-xs font-bold ${mastery.badgeClass}`;
+        document.getElementById('fStreakBadge').textContent = `連続正解: ${mastery.streak}`;
+        document.getElementById('fNewBadge').classList.toggle('hidden', !target.isNew);
+        document.getElementById('fProgressText').textContent = `${quizIndex + 1} / ${quizQueue.length}`;
+
+        document.getElementById('fFrontHint').textContent = isEn2Ja ? '英単語（タップまたは Space で意味を表示）' : '日本語（タップまたは Space で英単語を表示）';
+        const frontEl = document.getElementById('fFrontText');
+        frontEl.textContent = isEn2Ja ? target.word : target.meaning;
+        frontEl.className = isEn2Ja
+          ? 'word-serif text-4xl sm:text-5xl font-bold text-[#f8fafc] break-words'
+          : 'text-2xl sm:text-3xl font-extrabold text-[#f8fafc] break-words';
+
+        document.getElementById('fBackWord').textContent = `#${target.id} ${target.word}`;
+        document.getElementById('fBackMeaning').textContent = target.meaning;
+        const noteEl = document.getElementById('fBackNote');
+        if (target.note) {
+          noteEl.innerHTML = `注釈: ${formatNoteHtml(target.note)}`;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.innerHTML = '';
+          noteEl.classList.add('hidden');
+        }
+
+        document.getElementById('flashPrevBtn').disabled = quizIndex <= 0;
+        document.getElementById('flashNextBtn').textContent = quizIndex >= quizQueue.length - 1 ? '完了画面へ →' : '次のカード →';
+
+        if (state.autoSpeak) speakWord(target.word);
+      }
+
+      function toggleFlashFlip() {
+        flashFlipped = !flashFlipped;
+        document.getElementById('flashCardInner').classList.toggle('is-flipped', flashFlipped);
+      }
+
+      function gradeFlashcard(isCorrect) {
+        const item = quizQueue[quizIndex];
+        if (!item) return;
+        const { target } = item;
+        recordAnswer(target.id, isCorrect);
+        if (!isCorrect && !quizMistakes.some(w => w.id === target.id)) {
+          quizMistakes.push(target);
+        }
+        renderSummaryBar();
+        if (quizIndex < quizQueue.length - 1) {
+          quizIndex++;
+          renderFlashcard();
+        } else {
+          renderDoneCard();
+        }
+      }
+
+      function renderDoneCard() {
+        document.getElementById('quizCard').classList.add('hidden');
+        document.getElementById('flashCardSection').classList.add('hidden');
+        const doneCard = document.getElementById('quizDoneCard');
+        doneCard.classList.remove('hidden');
+
+        const total = quizQueue.length;
+        const correctCount = Math.max(0, total - quizMistakes.length);
+        document.getElementById('doneTitle').textContent = `${correctCount} / ${total} 問正解`;
+        document.getElementById('doneDesc').textContent =
+          quizMistakes.length === 0
+            ? '全問正解です！2連続正解で「習得」になります。'
+            : `間違えた ${quizMistakes.length} 語は「未習得」に戻りました。復習しましょう。`;
+
+        const mistakesBox = document.getElementById('doneMistakes');
+        const retryBtn = document.getElementById('retryMistakesBtn');
+        if (quizMistakes.length > 0) {
+          mistakesBox.classList.remove('hidden');
+          retryBtn.classList.remove('hidden');
+          mistakesBox.innerHTML = quizMistakes.map(w => `
+            <div class="flex items-center justify-between gap-2 text-xs py-1 border-b border-slate-800 last:border-b-0">
+              <div class="text-slate-200"><strong class="word-serif text-sm text-white">#${w.id} ${escapeHtml(w.word)}</strong> — ${escapeHtml(w.meaning)}</div>
+              <button type="button" data-jump-id="${w.id}" class="text-blue-400 hover:text-blue-300 font-bold shrink-0">一覧で見る</button>
+            </div>
+          `).join('');
+        } else {
+          mistakesBox.classList.add('hidden');
+          retryBtn.classList.add('hidden');
+        }
+      }
+
+      // ===== 単語一覧 =====
+      function getBlockMasteryStats(blockKey) {
+        const words = getBlockWords(blockKey);
+        let mastered = 0, reviewing = 0, unlearned = 0;
+        for (const w of words) {
+          const m = getMasteryInfo(w.id).key;
+          if (m === 'mastered') mastered++;
+          else if (m === 'reviewing') reviewing++;
+          else unlearned++;
+        }
+        const total = Math.max(1, words.length);
+        const rate = Math.round((mastered / total) * 100);
+        return { words, mastered, reviewing, unlearned, total: words.length, rate };
+      }
+
+      function renderSectionMasteryPanel() {
+        const sectionBlocks = BLOCKS.filter(b => b.key !== 'all');
+        const allStats = getBlockMasteryStats('all');
+        document.getElementById('sectionMasteryOverall').textContent =
+          `全体習得率 ${allStats.rate}% (${allStats.mastered}/${allStats.total})`;
+
+        const gridEl = document.getElementById('sectionMasteryGrid');
+        const toggleBtn = document.getElementById('toggleSectionGridBtn');
+        gridEl.classList.toggle('hidden', sectionGridCollapsed);
+        toggleBtn.textContent = sectionGridCollapsed ? '展開する' : '折りたたむ';
+
+        gridEl.innerHTML = sectionBlocks.map(b => {
+          const st = getBlockMasteryStats(b.key);
+          const isActive = state.listBlock === b.key;
+          const mPct = (st.mastered / Math.max(1, st.total)) * 100;
+          const rPct = (st.reviewing / Math.max(1, st.total)) * 100;
+          return `
+            <button type="button" data-list-section="${b.key}"
+              class="text-left p-2.5 rounded-xl border transition ${
+                isActive
+                  ? 'border-brand bg-blue-500/15 ring-1 ring-brand/50'
+                  : 'border-slate-800 bg-slate-900/80 hover:border-slate-700 hover:bg-slate-900'
+              }">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-xs font-extrabold text-white">${b.label}</span>
+                <span class="text-xs font-extrabold ${st.rate === 100 ? 'text-emerald-400' : 'text-blue-300'}">${st.rate}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden flex mb-1.5">
+                <div class="bg-emerald-500" style="width:${mPct}%"></div>
+                <div class="bg-amber-400" style="width:${rPct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[10px] text-slate-400 font-semibold">
+                <span class="text-emerald-400">習${st.mastered}</span>
+                <span class="text-amber-400">確${st.reviewing}</span>
+                <span>未${st.unlearned}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        const jumpBar = document.getElementById('sectionJumpBar');
+        jumpBar.innerHTML = sectionBlocks.map(b => {
+          const st = getBlockMasteryStats(b.key);
+          const active = state.listBlock === b.key;
+          return `
+            <button type="button" data-jump-section="${b.key}"
+              class="px-2 py-1 rounded-lg text-[11px] font-bold shrink-0 border transition ${
+                active
+                  ? 'bg-brand text-white border-brand'
+                  : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'
+              }">
+              ${b.key} <span class="opacity-80">${st.rate}%</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function getFilteredListWords() {
+        let list = getBlockWords(state.listBlock);
+        if (state.listMastery !== 'all') {
+          list = list.filter(w => getMasteryInfo(w.id).key === state.listMastery);
+        }
+        if (state.listNewOnly) {
+          list = list.filter(w => Boolean(w.isNew));
+        }
+        const q = (state.listSearch || '').trim().toLowerCase();
+        if (q) {
+          list = list.filter(w =>
+            String(w.id) === q ||
+            w.word.toLowerCase().includes(q) ||
+            w.meaning.toLowerCase().includes(q) ||
+            (w.note && w.note.toLowerCase().includes(q))
+          );
+        }
+        return list;
+      }
+
+      function renderWordList(highlightId = null) {
+        renderSectionMasteryPanel();
+
+        const filtered = getFilteredListWords();
+        document.getElementById('listCountBadge').textContent = `${filtered.length}語`;
+        document.getElementById('listFooterSummary').textContent =
+          filtered.length > 0 ? `全 ${filtered.length} 語を縦スクロール表示中` : '該当なし';
+        document.getElementById('listBackJumpBtn').classList.toggle('hidden', jumpHistory.length === 0);
+
+        const feed = document.getElementById('listWordsFeed');
+        if (filtered.length === 0) {
+          feed.innerHTML = `<div class="text-center py-12 text-sm text-slate-500">条件に一致する単語がありません。</div>`;
+          return;
+        }
+
+        // セクションごとにグループ化して縦スクロール表示（各セクション見出しに習得率を表示）
+        const groups = new Map();
+        for (const w of filtered) {
+          const secStart = Math.floor((w.id - 1) / 100) * 100 + 1;
+          const secEnd = Math.min(1900, secStart + 99);
+          const secKey = `${secStart}-${secEnd}`;
+          if (!groups.has(secKey)) groups.set(secKey, []);
+          groups.get(secKey).push(w);
+        }
+
+        const htmlParts = [];
+        for (const [secKey, words] of groups.entries()) {
+          const st = getBlockMasteryStats(secKey);
+          const mPct = (st.mastered / Math.max(1, st.total)) * 100;
+          const rPct = (st.reviewing / Math.max(1, st.total)) * 100;
+
+          htmlParts.push(`
+            <div id="section-anchor-${secKey}" class="pt-2 space-y-2">
+              <div class="sticky top-0 z-10 px-3 py-2 rounded-xl bg-slate-950/95 backdrop-blur-xs border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs sm:text-sm font-extrabold text-white">${secKey}</span>
+                  <span class="text-[11px] font-bold text-blue-300">習得率 ${st.rate}%</span>
+                  <span class="text-[11px] text-slate-400">(表示 ${words.length} / ${st.total}語)</span>
+                </div>
+                <div class="flex items-center gap-2 text-[11px] font-semibold">
+                  <span class="text-emerald-400">習${st.mastered}</span>
+                  <span class="text-amber-400">確${st.reviewing}</span>
+                  <span class="text-slate-400">未${st.unlearned}</span>
+                  <div class="w-16 h-1.5 bg-slate-900 rounded-full overflow-hidden flex hidden sm:flex">
+                    <div class="bg-emerald-500" style="width:${mPct}%"></div>
+                    <div class="bg-amber-400" style="width:${rPct}%"></div>
+                  </div>
+                </div>
+              </div>
+          `);
+
+          for (const w of words) {
+            const m = getMasteryInfo(w.id);
+            const flashClass = highlightId === w.id ? 'jump-flash' : '';
+            htmlParts.push(`
+              <article id="list-word-${w.id}" class="p-3.5 rounded-2xl border border-slate-800 bg-slate-900/80 space-y-1.5 ${flashClass}">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-extrabold text-slate-400">#${w.id}</span>
+                    <span class="word-serif text-lg font-bold text-white">${escapeHtml(w.word)}</span>
+                    ${w.isNew ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-extrabold">NEW</span>' : ''}
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${m.badgeClass}">${m.label} (${m.streak})</span>
+                  </div>
+                  <button type="button" data-speak-word="${escapeHtml(w.word)}" class="px-2.5 py-1 rounded-lg bg-blue-500/15 hover:bg-blue-500/25 text-blue-300 border border-blue-500/30 text-xs font-bold">🔊</button>
+                </div>
+                <p class="text-sm font-semibold text-slate-200">${escapeHtml(w.meaning)}</p>
+                ${w.note ? `<p class="text-xs text-slate-400">${formatNoteHtml(w.note)}</p>` : ''}
+              </article>
+            `);
+          }
+
+          htmlParts.push(`</div>`);
+        }
+
+        feed.innerHTML = htmlParts.join('');
+
+        if (highlightId) {
+          const el = document.getElementById(`list-word-${highlightId}`);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }
+
+      function openWordList(jumpToId = null, pushCurrentId = null) {
+        if (pushCurrentId) {
+          jumpHistory.push({
+            id: pushCurrentId,
+            block: state.listBlock,
+            mastery: state.listMastery,
+            newOnly: state.listNewOnly,
+            search: state.listSearch,
+          });
+        }
+        document.getElementById('wordListModal').classList.remove('hidden');
+
+        if (jumpToId && VOCAB_BY_ID.has(jumpToId)) {
+          state.listBlock = 'all';
+          state.listMastery = 'all';
+          state.listNewOnly = false;
+          state.listSearch = '';
+          document.getElementById('listBlockSelect').value = 'all';
+          document.getElementById('listMasterySelect').value = 'all';
+          document.getElementById('listNewOnlyCheck').checked = false;
+          document.getElementById('listSearchInput').value = '';
+          renderWordList(jumpToId);
+        } else {
+          renderWordList();
+        }
+      }
+
+      function showDataMessage(text) {
+        const msg = document.getElementById('dataMsg');
+        msg.textContent = text;
+        msg.classList.remove('hidden');
+      }
+
+      function bindEvents() {
+        document.getElementById('modeQuizBtn').addEventListener('click', () => {
+          state.viewMode = 'quiz';
+          saveState();
+          syncViewMode();
+        });
+        document.getElementById('modeFlashBtn').addEventListener('click', () => {
+          state.viewMode = 'flashcard';
+          saveState();
+          syncViewMode();
+        });
+
+        document.getElementById('openListBtn').addEventListener('click', () => openWordList());
+        document.getElementById('closeListBtn').addEventListener('click', () => {
+          jumpHistory = [];
+          document.getElementById('wordListModal').classList.add('hidden');
+        });
+
+        document.getElementById('voiceToggleBtn').addEventListener('click', () => {
+          state.voiceLang = state.voiceLang === 'en-US' ? 'en-GB' : 'en-US';
+          document.getElementById('voiceLangText').textContent = state.voiceLang === 'en-GB' ? 'UK' : 'US';
+          saveState();
+          const current = quizQueue[quizIndex]?.target;
+          if (current) speakWord(current.word);
+        });
+
+        document.getElementById('openDataBtn').addEventListener('click', () => {
+          document.getElementById('dataMsg').classList.add('hidden');
+          document.getElementById('dataModal').classList.remove('hidden');
+        });
+        document.getElementById('closeDataBtn').addEventListener('click', () => {
+          document.getElementById('dataModal').classList.add('hidden');
+        });
+
+        const applyBlockChange = (newBlock) => {
+          state.block = newBlock;
+          document.getElementById('blockSelect').value = newBlock;
+          saveState();
+          buildQuizSet();
+        };
+
+        document.getElementById('blockSelect').addEventListener('change', e => applyBlockChange(e.target.value));
+        document.getElementById('blockChips').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-block]');
+          if (btn) applyBlockChange(btn.dataset.block);
+        });
+
+        document.getElementById('directionSelect').addEventListener('change', e => {
+          state.direction = e.target.value === 'ja2en' ? 'ja2en' : 'en2ja';
+          saveState();
+          syncViewMode();
+        });
+
+        document.getElementById('poolFilterSelect').addEventListener('change', e => {
+          state.poolFilter = e.target.value;
+          saveState();
+          buildQuizSet();
+        });
+
+        document.getElementById('orderSelect').addEventListener('change', e => {
+          state.orderMode = e.target.value === 'order' ? 'order' : 'random';
+          saveState();
+          buildQuizSet();
+        });
+
+        document.getElementById('autoSpeakCheck').addEventListener('change', e => {
+          state.autoSpeak = Boolean(e.target.checked);
+          saveState();
+        });
+
+        document.getElementById('restartQuizBtn').addEventListener('click', () => buildQuizSet());
+        document.getElementById('nextSetBtn').addEventListener('click', () => buildQuizSet());
+        document.getElementById('retryMistakesBtn').addEventListener('click', () => {
+          if (quizMistakes.length > 0) buildQuizSet(quizMistakes);
+        });
+
+        document.getElementById('qOptions').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-option-id]');
+          if (btn && !btn.disabled) handleAnswer(Number(btn.dataset.optionId));
+        });
+
+        document.getElementById('qNextBtn').addEventListener('click', () => {
+          quizIndex++;
+          renderQuestion();
+        });
+
+        document.getElementById('qSpeakBtn').addEventListener('click', () => {
+          const current = quizQueue[quizIndex]?.target;
+          if (current) speakWord(current.word);
+        });
+
+        document.getElementById('flashFlipTrigger').addEventListener('click', e => {
+          if (e.target.closest('[data-jump-id]')) return;
+          toggleFlashFlip();
+        });
+        document.getElementById('fSpeakBtn').addEventListener('click', () => {
+          const current = quizQueue[quizIndex]?.target;
+          if (current) speakWord(current.word);
+        });
+        document.getElementById('flashForgotBtn').addEventListener('click', () => gradeFlashcard(false));
+        document.getElementById('flashGotItBtn').addEventListener('click', () => gradeFlashcard(true));
+        document.getElementById('flashPrevBtn').addEventListener('click', () => {
+          if (quizIndex > 0) {
+            quizIndex--;
+            renderFlashcard();
+          }
+        });
+        document.getElementById('flashNextBtn').addEventListener('click', () => {
+          if (quizIndex < quizQueue.length - 1) {
+            quizIndex++;
+            renderFlashcard();
+          } else {
+            renderDoneCard();
+          }
+        });
+
+        document.addEventListener('click', e => {
+          const jumpBtn = e.target.closest('[data-jump-id]');
+          if (jumpBtn) {
+            const targetId = Number(jumpBtn.dataset.jumpId);
+            const currentArticle = jumpBtn.closest('[id^="list-word-"]');
+            const currentId = currentArticle ? Number(currentArticle.id.replace('list-word-', '')) : null;
+            openWordList(targetId, currentId);
+            return;
+          }
+          const speakBtn = e.target.closest('[data-speak-word]');
+          if (speakBtn) {
+            speakWord(speakBtn.dataset.speakWord);
+          }
+        });
+
+        document.getElementById('listBackJumpBtn').addEventListener('click', () => {
+          const prev = jumpHistory.pop();
+          if (!prev) return;
+          state.listBlock = prev.block;
+          state.listMastery = prev.mastery;
+          state.listNewOnly = prev.newOnly;
+          state.listSearch = prev.search;
+          document.getElementById('listBlockSelect').value = prev.block;
+          document.getElementById('listMasterySelect').value = prev.mastery;
+          document.getElementById('listNewOnlyCheck').checked = prev.newOnly;
+          document.getElementById('listSearchInput').value = prev.search;
+          renderWordList(prev.id);
+        });
+
+        document.getElementById('toggleSectionGridBtn').addEventListener('click', () => {
+          sectionGridCollapsed = !sectionGridCollapsed;
+          renderSectionMasteryPanel();
+        });
+
+        document.getElementById('sectionMasteryGrid').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-list-section]');
+          if (!btn) return;
+          const secKey = btn.dataset.listSection;
+          state.listBlock = secKey;
+          document.getElementById('listBlockSelect').value = secKey;
+          saveState();
+          renderWordList();
+          document.getElementById('listItemsContainer').scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        document.getElementById('sectionJumpBar').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-jump-section]');
+          if (!btn) return;
+          const secKey = btn.dataset.jumpSection;
+          const anchor = document.getElementById(`section-anchor-${secKey}`);
+          if (anchor) {
+            anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } else {
+            state.listBlock = secKey;
+            document.getElementById('listBlockSelect').value = secKey;
+            saveState();
+            renderWordList();
+          }
+        });
+
+        document.getElementById('listScrollTopBtn').addEventListener('click', () => {
+          document.getElementById('listItemsContainer').scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        document.getElementById('listBlockSelect').addEventListener('change', e => {
+          state.listBlock = e.target.value;
+          saveState();
+          renderWordList();
+        });
+        document.getElementById('listMasterySelect').addEventListener('change', e => {
+          state.listMastery = e.target.value;
+          saveState();
+          renderWordList();
+        });
+        document.getElementById('listNewOnlyCheck').addEventListener('change', e => {
+          state.listNewOnly = Boolean(e.target.checked);
+          saveState();
+          renderWordList();
+        });
+        document.getElementById('listSearchInput').addEventListener('input', e => {
+          state.listSearch = e.target.value;
+          renderWordList();
+        });
+        document.getElementById('listMasterySelect').addEventListener('change', e => {
+          state.listMastery = e.target.value;
+          state.listPage = 1;
+          saveState();
+          renderWordList();
+        });
+        document.getElementById('listNewOnlyCheck').addEventListener('change', e => {
+          state.listNewOnly = Boolean(e.target.checked);
+          state.listPage = 1;
+          saveState();
+          renderWordList();
+        });
+        document.getElementById('listSearchInput').addEventListener('input', e => {
+          state.listSearch = e.target.value;
+          state.listPage = 1;
+          renderWordList();
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+          try {
+            const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), progress: state.progress }, null, 2);
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'vocab1900-progress.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showDataMessage('JSONをエクスポートしました。');
+          } catch (err) {
+            showDataMessage('エクスポートに失敗しました。');
+          }
+        });
+
+        document.getElementById('importInput').addEventListener('change', e => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result || '{}'));
+              const nextProgress = (parsed && typeof parsed.progress === 'object' && parsed.progress !== null)
+                ? parsed.progress
+                : parsed;
+              if (!nextProgress || typeof nextProgress !== 'object') {
+                showDataMessage('不正なJSON形式です。');
+                return;
+              }
+              state.progress = nextProgress;
+              saveState();
+              renderSummaryBar();
+              syncViewMode();
+              renderWordList();
+              showDataMessage('学習データをインポートしました。');
+            } catch (err) {
+              showDataMessage('JSONの読み込みに失敗しました。');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', () => {
+          state.progress = {};
+          saveState();
+          renderSummaryBar();
+          syncViewMode();
+          renderWordList();
+          showDataMessage('習得データをすべてリセットしました。');
+        });
+
+        document.addEventListener('keydown', e => {
+          if (!document.getElementById('wordListModal').classList.contains('hidden')) {
+            if (e.key === 'Escape') {
+              jumpHistory = [];
+              document.getElementById('wordListModal').classList.add('hidden');
+            }
+            return;
+          }
+          if (!document.getElementById('dataModal').classList.contains('hidden')) {
+            if (e.key === 'Escape') document.getElementById('dataModal').classList.add('hidden');
+            return;
+          }
+          if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+
+          if (state.viewMode === 'flashcard' && document.getElementById('quizDoneCard').classList.contains('hidden')) {
+            if (e.key === ' ' || e.key === 'Enter') {
+              e.preventDefault();
+              toggleFlashFlip();
+            } else if (e.key === 'ArrowLeft') {
+              e.preventDefault();
+              if (quizIndex > 0) { quizIndex--; renderFlashcard(); }
+            } else if (e.key === 'ArrowRight') {
+              e.preventDefault();
+              if (quizIndex < quizQueue.length - 1) { quizIndex++; renderFlashcard(); }
+              else renderDoneCard();
+            } else if (e.key === '1') {
+              e.preventDefault();
+              gradeFlashcard(false);
+            } else if (e.key === '2') {
+              e.preventDefault();
+              gradeFlashcard(true);
+            }
+            return;
+          }
+
+          if (!quizAnswered && ['1', '2', '3', '4'].includes(e.key)) {
+            const btns = document.querySelectorAll('#qOptions .q-option');
+            const idx = Number(e.key) - 1;
+            if (btns[idx] && !btns[idx].disabled) {
+              e.preventDefault();
+              handleAnswer(Number(btns[idx].dataset.optionId));
+            }
+          } else if (quizAnswered && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            quizIndex++;
+            renderQuestion();
+          }
+        });
+      }
+
+      loadState();
+      document.getElementById('directionSelect').value = state.direction;
+      document.getElementById('poolFilterSelect').value = state.poolFilter;
+      document.getElementById('orderSelect').value = state.orderMode === 'order' ? 'order' : 'random';
+      document.getElementById('autoSpeakCheck').checked = Boolean(state.autoSpeak);
+      document.getElementById('voiceLangText').textContent = state.voiceLang === 'en-GB' ? 'UK' : 'US';
+      populateSelectors();
+      bindEvents();
+      buildQuizSet();
+    })();
+  </script>
+</body>
+</html>
